@@ -149,7 +149,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <button class="tbtn" id="voiceTest">Ansage testen</button>
     <p class="sub" id="voiceInfo"></p>
   </section>
-  <p class="more">Spielstände und Statistik bleiben auf diesem Gerät gespeichert.</p>
+  <p class="more">Spielstände und Statistik bleiben auf diesem Gerät gespeichert.<br><small>Version 2.7</small></p>
 </main>
 <style>.hide{display:none!important}</style>
 <script src="shared/common.js"></script>
@@ -193,7 +193,7 @@ document.getElementById('plist').addEventListener('click',e=>{const b=e.target.c
 document.getElementById('plist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ren'){e.preventDefault();document.querySelector('[data-save]').click()}});
 document.getElementById('addF').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('addN');if(i.value.trim()){DC.addProfiles([i.value]);i.value='';drawPl()}});
 drawPl();DC.bindVoice(document.getElementById('voiceT'));DC.bindTest(document.getElementById('voiceTest'),document.getElementById('voiceInfo'));DC.bindSettings(document.getElementById('vset'));
-try{if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.__swr)return;window.__swr=1;if(window.__hadSW)location.reload()});window.__hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update&&r.update()).catch(()=>{})}catch(e){}
 }
 </script>
 </body>

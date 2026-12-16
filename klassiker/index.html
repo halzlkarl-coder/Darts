@@ -809,7 +809,7 @@ document.addEventListener('keydown',e=>{
 /* ---------- Start ---------- */
 if(S&&S.committed){S=null;U=[];rm('game');rm('undo')}
 renderMenu();
-try{if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol))navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.__swr)return;window.__swr=1;if(window.__hadSW)location.reload()});window.__hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('../sw.js',{scope:'../'}).then(r=>r.update&&r.update()).catch(()=>{})}catch(e){}
 }
 </script>
 </body>
