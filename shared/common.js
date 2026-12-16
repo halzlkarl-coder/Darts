@@ -16,7 +16,7 @@ window.DC = (function () {
       sc.onload = async () => {
         if (!window.NV) return;
         const inst = await NV.installed(); nvReady = inst.includes(voice.nv);
-        if (voice.on && voice.engine === 'neural' && nvReady) setTimeout(() => NV.warm(voice.nv), 300);
+        if (voice.on && voice.engine === 'neural' && nvReady) setTimeout(() => NV.warm(voice.nv).then(() => { if (window.__dcPlayers) prefetch(window.__dcPlayers, true); prefetchBasics() }), 300);
       };
       document.head.appendChild(sc);
     } catch (e) {}
@@ -67,9 +67,15 @@ window.DC = (function () {
       win: ['{n} gewinnt! Großartige Leistung!', 'Sieg für {n}! Einfach stark!'] }
   };
   const pick = a => a[Math.floor(Math.random() * a.length)];
+  const nvOpts = () => ({ id: voice.nv, speaker: voice.emo, rate: voice.rate });
+  const neuralOn = () => voice.engine === 'neural' && nvReady && window.NV;
+  function choose(cands) {
+    if (neuralOn()) { const c = cands.filter(x => NV.has(x, nvOpts())); if (c.length) return pick(c) }
+    return pick(cands);
+  }
   function styled(t) {
     const st = STYLES[voice.style]; if (!st || !st.turn) return t;
-    const f = (k, o) => pick(st[k]).replace(/\{n\}/g, o.n || '').replace(/\{x\}/g, o.x || '');
+    const f = (k, o) => choose(st[k].map(v => v.replace(/\{n\}/g, o.n || '').replace(/\{x\}/g, o.x || '')));
     return t.split(/(?<=[.!])\s+/).map(x => {
       let m;
       x = x.trim();
@@ -92,7 +98,7 @@ window.DC = (function () {
     flush = flush !== false;
     try {
       if (voice.engine === 'neural' && nvReady && window.NV) {
-        NV.speak(t, { id: voice.nv, speaker: voice.emo, rate: voice.rate, flush }).catch(() => { nvReady = false; voice.engine = 'device'; say(text, flush); voice.engine = 'neural'; nvReady = true });
+        NV.speak(t, Object.assign(nvOpts(), { flush })).catch(() => { nvReady = false; voice.engine = 'device'; say(text, flush); voice.engine = 'neural'; nvReady = true });
         return;
       }
       if (window.AndroidApp && AndroidApp.speak) {
@@ -139,6 +145,16 @@ window.DC = (function () {
       voice.on = was;
       if (info) { info.textContent = voiceInfo(); setTimeout(() => { info.textContent = voiceInfo() }, 1200) }
     });
+  }
+  /* Vorausberechnen (nur natürliche Stimme) */
+  function prefetch(texts, front) {
+    if (!neuralOn() || !voice.on) return;
+    try { NV.prefetch([].concat(texts).map(t => styled(String(t))), nvOpts(), front) } catch (e) {}
+  }
+  function prefetchBasics() {
+    const top = [60, 100, 140, 180, 45, 41, 26, 81, 85, 0, 57, 55, 40, 30, 20];
+    const nums = top.concat(Array.from({ length: 181 }, (_, i) => i).filter(n => !top.includes(n)));
+    prefetch(['Überworfen.', 'Keine Punkte.'].concat(nums.map(n => n + '.')));
   }
   function voiceSupported() { return !!((window.AndroidApp && AndroidApp.speak) || window.speechSynthesis) }
   function setVoice(on) { voice.on = !!on; sv('voice', voice); if (on) say('Sprachansage ist an') }
@@ -238,6 +254,7 @@ window.DC = (function () {
   function profiles() { return ld('profiles', []) }
   function saveProfiles(l) { sv('profiles', l) }
   function addProfiles(names) {
+    try { const l = names.map(String); window.__dcPlayers = l.flatMap(n => [n + ' ist dran.', n + ' beginnt.']); prefetch(window.__dcPlayers, true) } catch (e) {}
     const l = profiles();
     names.forEach(n => { n = String(n || '').trim(); if (!n || isDefault(n)) return; if (!l.some(x => x.toLowerCase() === n.toLowerCase())) l.push(n) });
     saveProfiles(l);
@@ -284,5 +301,5 @@ window.DC = (function () {
     return draw;
   }
 
-  return { say, setVoice, bindVoice, bindTest, voiceInfo, bindSettings, styled, STYLES, voiceOn: () => voice.on, voiceSupported, profiles, addProfiles, removeProfile, renameProfile, chips, isDefault };
+  return { say, setVoice, bindVoice, bindTest, voiceInfo, bindSettings, styled, STYLES, prefetch, voiceOn: () => voice.on, voiceSupported, profiles, addProfiles, removeProfile, renameProfile, chips, isDefault };
 })();

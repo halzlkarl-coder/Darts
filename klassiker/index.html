@@ -528,6 +528,14 @@ function endVisit(){
   else if(S.mode==='ki')spk=`${nm}`+(S.kil[q]?', Killer':`, Double ${S.num[q]}`);
   else spk=`${nm} ist dran`;
   say(spk,true);
+  /* nächste Ansage schon vorausberechnen (natürliche Stimme) */
+  try{const np=NP();let n2=q;for(let i=0;i<np;i++){n2=(n2+1)%np;if(!(S.mode==='ki'&&S.dead[n2]))break}
+    const nn=S.names[n2];let tx=`${nn} ist dran.`;
+    if(S.mode==='x01'&&S.inn[n2]&&S.rem[n2]<=outMax(S.o.dout)&&checkout(S.rem[n2],3,S.o.dout))tx=`${nn}, du brauchst ${S.rem[n2]}.`;
+    if(S.mode==='atc')tx=`${nn}, Ziel ${lab(SEQ()[S.t[n2]])}.`;
+    if(S.mode==='ki')tx=`${nn}`+(S.kil[n2]?', Killer.':`, Double ${S.num[n2]}.`);
+    const pre=[tx];if(S.mode==='x01'&&S.inn[q]&&S.rem[q]<=outMax(S.o.dout))pre.push(`${nm}, du brauchst ${S.rem[q]}.`);
+    DC.prefetch(pre,true)}catch(e){}
   setTimeout(()=>{if(S&&!S.over){toast(`${nm} ist dran`,q);snd('sw')}},200);
 }
 function nextPlayer(){

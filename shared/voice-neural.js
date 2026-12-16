@@ -26,8 +26,8 @@ window.NV = (function () {
   function db() {
     if (!dbP) dbP = new Promise((res, rej) => {
       try {
-        const r = indexedDB.open('darts-nv', 1);
-        r.onupgradeneeded = () => r.result.createObjectStore('f');
+        const r = indexedDB.open('darts-nv', 2);
+        r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('f')) d.createObjectStore('f'); if (!d.objectStoreNames.contains('a')) d.createObjectStore('a') };
         r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
       } catch (e) { rej(e) }
     });
@@ -80,7 +80,7 @@ window.NV = (function () {
     try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist() } catch (e) {}
     /* Speicher sparen: geladene Stimme freigeben; andere Stimmen werden erst nach erfolgreichem Download ersetzt */
     try { if (eng.sess && eng.sess.release) await eng.sess.release() } catch (e) {}
-    eng.sess = null; eng.id = null; cache.clear();
+    eng.sess = null; eng.id = null; mem.clear();
     const k = await keys().catch(() => []);
     const todo = RT().concat(modelFiles(id)).filter(f => !k.includes(f.k));
     const totalMb = todo.reduce((a, f) => a + f.mb, 0) || 1; let doneMb = 0;
@@ -88,7 +88,7 @@ window.NV = (function () {
       let buf;
       try { buf = await fetchBuf(f.u, (got, tot) => { onp && onp(Math.min(.999, (doneMb + (tot ? got / tot : got / (f.mb * 1048576)) * f.mb) / totalMb)) }) }
       catch (e) { throw new Error('Download von ' + (f.k.replace(/^m:|^rt:/, '')) + ' fehlgeschlagen: ' + (e && e.message || e)) }
-      if (f.k === 'm:' + id + '.onnx') for (const o of Object.keys(VOICES)) if (o !== id) { await del('m:' + o + '.onnx'); await del('m:' + o + '.json') }
+      if (f.k === 'm:' + id + '.onnx') for (const o of Object.keys(VOICES)) if (o !== id) { await del('m:' + o + '.onnx'); await del('m:' + o + '.json'); await clearAudio(o) }
       try { await put(f.k, buf) }
       catch (e) { throw new Error((e && /quota/i.test(e.name + e.message)) ? 'Zu wenig Speicherplatz am Gerät' : 'Speichern fehlgeschlagen: ' + (e && (e.message || e.name) || e)) }
       buf = null; doneMb += f.mb;
@@ -96,7 +96,7 @@ window.NV = (function () {
     onp && onp(1);
   }
   async function remove(id) {
-    await del('m:' + id + '.onnx'); await del('m:' + id + '.json');
+    await del('m:' + id + '.onnx'); await del('m:' + id + '.json'); await clearAudio(id);
     if (eng.id === id) { eng.sess = null; eng.id = null }
     if (!(await installed()).length) for (const f of RT()) await del(f.k);
   }
@@ -126,7 +126,7 @@ window.NV = (function () {
     eng.ready = (async () => {
       await initRuntime();
       try { if (eng.sess && eng.sess.release) await eng.sess.release() } catch (e) {}
-      eng.sess = null; cache.clear();
+      eng.sess = null;
       eng.cfg = JSON.parse(new TextDecoder().decode(await ab(await get('m:' + id + '.json'))));
       const raw = await get('m:' + id + '.onnx');
       if (!raw) throw new Error('Stimme nicht installiert');
@@ -179,31 +179,42 @@ window.NV = (function () {
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch (e) {}
   ['pointerdown', 'keydown', 'touchend'].forEach(t => document.addEventListener(t, () => actx(), { passive: true }));
 
-  const cache = new Map();
   /* Englische Darts-Begriffe so schreiben, wie eine deutsche Stimme sie richtig ausspricht */
-  const SAY = [[/\bGame shot\b/gi, 'Gäim schott'], [/\bGame on\b/gi, 'Gäim onn'], [/\bNo score\b/gi, 'No skor'], [/\bOne hundred and eighty\b/gi, 'Wann hanndred änd äiti'], [/\bLeg\b/g, 'Legg'], [/\bBullseye\b/gi, 'Bulls-ai'], [/\bBull\b/g, 'Bull'], [/\bCheckout\b/gi, 'Tschäck-aut'], [/\bKiller\b/g, 'Killer'], [/\bGame\b/gi, 'Gäim']];
+  const SAY = [[/\bGame shot\b/gi, 'Gäim schott'], [/\bGame on\b/gi, 'Gäim onn'], [/\bNo score\b/gi, 'No skor'], [/\bOne hundred and eighty\b/gi, 'Wann hanndred änd äiti'], [/\bLeg\b/g, 'Legg'], [/\bBullseye\b/gi, 'Bulls-ai'], [/\bCheckout\b/gi, 'Tschäck-aut'], [/\bGame\b/gi, 'Gäim']];
   function prep(t) { SAY.forEach(([r, w]) => { t = t.replace(r, w) }); return t.replace(/\s+/g, ' ').trim() }
-  function sentences(t) { return prep(t).split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(x => x && /[\p{L}\p{N}]/u.test(x)) }
-  async function synth(text, o) {
-    const key = [eng.id, o.speaker || '', o.rate, text].join('|');
-    if (cache.has(key)) return cache.get(key);
-    const sr = (eng.cfg.audio && eng.cfg.audio.sample_rate) || 22050;
-    const parts = [];
-    for (const sen of sentences(text)) {
-      parts.push(await synthOne(sen, o));
-      parts.push(new Float32Array(Math.round(sr * (/[!?]$/.test(sen) ? .16 : .22))));
-    }
-    if (parts.length) parts.pop();
-    const lead = Math.round(sr * .12), fade = Math.round(sr * .012);
-    const len = parts.reduce((a, x) => a + x.length, 0);
-    const a = actx(); const buf = a.createBuffer(1, lead + len + Math.round(sr * .05), sr); const ch = buf.getChannelData(0);
-    let off = lead; for (const x of parts) { ch.set(x, off); off += x.length }
-    for (let i = 0; i < fade && i < len; i++) { ch[lead + i] *= i / fade; ch[lead + len - 1 - i] *= i / fade }
-    if (cache.size > 60) cache.delete(cache.keys().next().value);
-    cache.set(key, buf);
-    return buf;
+  function sentences(t) { return prep(t).split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(x => x && /[\p{L}\p{N}]/u.test(x)).map(x => /[.!?]$/.test(x) ? x : x + '.') }
+
+  /* ---------- Satzspeicher: im Arbeitsspeicher + dauerhaft in IndexedDB ---------- */
+  const mem = new Map(); const known = new Set(); const pendingK = new Map();
+  const ck = (sen, o) => [o.id, o.speaker || '', (+(o.rate || 1)).toFixed(2), sen].join('|');
+  const MAXA = 600;
+  async function loadKnown() { try { (await idbA('readonly', st => st.getAllKeys())).forEach(k => known.add(k)) } catch (e) {} }
+  function idbA(mode, fn) { return db().then(d => new Promise((res, rej) => { const tx = d.transaction('a', mode); const r = fn(tx.objectStore('a')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error) })) }
+  function toI16(f) { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const v = Math.max(-1, Math.min(1, f[i])); o[i] = v * 32767 } return o }
+  function toF32(i) { const o = new Float32Array(i.length); for (let k = 0; k < i.length; k++) o[k] = i[k] / 32767; return o }
+  let lock = Promise.resolve();
+  const locked = fn => { const r = lock.then(fn, fn); lock = r.catch(() => {}); return r };
+  let synthBusy = false;
+  async function getSent(sen, o) {
+    const k = ck(sen, o);
+    if (mem.has(k)) return mem.get(k);
+    if (pendingK.has(k)) return pendingK.get(k);
+    const p = (async () => {
+      if (known.has(k)) { try { const v = await idbA('readonly', st => st.get(k)); if (v) { const f = toF32(v.d); mem.set(k, { pcm: f, sr: v.sr }); return mem.get(k) } } catch (e) {} }
+      await load(o.id);
+      const r = await locked(async () => { synthBusy = true; try { return await synthOne(sen, o) } finally { synthBusy = false } });
+      const item = { pcm: r, sr: (eng.cfg.audio && eng.cfg.audio.sample_rate) || 22050 };
+      mem.set(k, item); if (mem.size > 150) mem.delete(mem.keys().next().value);
+      try { if (known.size < MAXA) { await idbA('readwrite', st => st.put({ d: toI16(r), sr: item.sr }, k)); known.add(k) } } catch (e) {}
+      return item;
+    })();
+    pendingK.set(k, p);
+    try { return await p } finally { pendingK.delete(k) }
   }
+  function has(text, o) { const ss = sentences(text); return ss.length > 0 && ss.every(x => { const k = ck(x, o); return mem.has(k) || known.has(k) || pendingK.has(k) }) }
+
   async function synthOne(text, o) {
+    if (window.NV_DELAY) await new Promise(r => setTimeout(r, window.NV_DELAY)); /* nur für Tests */
     const ph = await phonemize(text);
     const ids = toIds(ph);
     const inf = eng.cfg.inference || {};
@@ -217,36 +228,67 @@ window.NV = (function () {
     if (Object.keys(map).length) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(map[o.speaker] ?? map.neutral ?? 0)]), [1]);
     const out = await eng.sess.run(feeds);
     const pcm = Float32Array.from((out.output || out[Object.keys(out)[0]]).data);
-    /* Lautstärke angleichen (leise Modelle anheben, Übersteuerung vermeiden) */
     let mx = 0; for (let i = 0; i < pcm.length; i++) { const v = Math.abs(pcm[i]); if (v > mx) mx = v }
     if (mx > 0) { const g = Math.min(4, .92 / mx); for (let i = 0; i < pcm.length; i++) pcm[i] *= g }
     return pcm;
   }
-  let queue = [], playing = null, gen = 0;
+
+  /* ---------- Abspielen: Satz für Satz, sobald er fertig ist ---------- */
+  let queue = [], playing = null, gen = 0, lastEnd = 0, lastError = '';
   function stop() { gen++; queue = []; try { playing && playing.stop && playing.stop() } catch (e) {} playing = null }
+  function makeBuf(item, first, pause) {
+    const sr = item.sr, pcm = item.pcm, lead = first ? Math.round(sr * .1) : 0, tail = Math.round(sr * pause), fade = Math.round(sr * .01);
+    const a = actx(); const b = a.createBuffer(1, lead + pcm.length + tail, sr); const ch = b.getChannelData(0);
+    ch.set(pcm, lead); for (let i = 0; i < fade && i < pcm.length; i++) { ch[lead + i] *= i / fade; ch[lead + pcm.length - 1 - i] *= i / fade }
+    return b;
+  }
   async function pump(g) {
     if (playing || !queue.length) return;
     const job = queue.shift();
     playing = 'wait';
     try {
-      const buf = await job;
+      const item = await job.p;
       if (g !== gen) { if (playing === 'wait') playing = null; return }
-      const a = actx(); const s = a.createBufferSource(); s.buffer = buf; s.connect(a.destination);
-      playing = s; lastError = ''; s.onended = () => { if (playing === s) playing = null; pump(g) }; s.start();
+      const first = performance.now() - lastEnd > 400;
+      const a = actx(); const s = a.createBufferSource(); s.buffer = makeBuf(item, first, job.pause); s.connect(a.destination);
+      playing = s; lastError = '';
+      s.onended = () => { if (playing === s) playing = null; lastEnd = performance.now(); pump(g) };
+      s.start();
     } catch (e) { playing = null; lastError = e && e.message; pump(g) }
   }
-  let lastError = '';
-  async function speak(text, o) {
+  function speak(text, o) {
     o = o || {};
     if (o.flush !== false) stop();
-    const g = gen;
-    const job = (async () => { await load(o.id); return synth(text, o) })();
-    queue.push(job);
-    job.catch(e => { lastError = e && e.message });
+    const g = gen, ss = sentences(text);
+    const jobs = ss.map((sen, i) => ({ p: getSent(sen, o), pause: i < ss.length - 1 ? (/[!?]$/.test(sen) ? .16 : .22) : 0 }));
+    jobs.forEach(j => { j.p.catch(e => { lastError = e && e.message }); queue.push(j) });
     pump(g);
-    return job;
+    return Promise.all(jobs.map(j => j.p));
   }
-  async function warm(id) { try { await load(id); await synth('Hallo', { rate: 1 }) } catch (e) { lastError = e && e.message } }
 
-  return { VOICES, EMO_DE, RT_MB, supported, installed, download, remove, speakers, speak, stop, warm, error: () => lastError };
+  /* ---------- Vorausberechnen im Hintergrund (nur wenn gerade nichts passiert) ---------- */
+  let bg = [], lastAct = 0, bgOn = true;
+  ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { lastAct = performance.now() }, { passive: true }));
+  function prefetch(texts, o, front) {
+    if (!o || !o.id) return;
+    const items = [];
+    [].concat(texts).forEach(t => sentences(t).forEach(sen => { const k = ck(sen, o); if (!mem.has(k) && !known.has(k) && !bg.some(b => b.k === k)) items.push({ k, sen, o }) }));
+    bg = front ? items.concat(bg) : bg.concat(items);
+    if (bg.length > 400) bg.length = 400;
+  }
+  async function bgTick() {
+    try {
+      if (bgOn && bg.length && !synthBusy && !playing && !queue.length && document.visibilityState === 'visible' && performance.now() - lastAct > 1800 && eng.sess) {
+        const it = bg.shift();
+        if (it.o.id === eng.id && !known.has(it.k) && !mem.has(it.k)) await getSent(it.sen, it.o);
+      }
+    } catch (e) {}
+    setTimeout(bgTick, 250);
+  }
+  setTimeout(bgTick, 1500);
+
+  async function warm(id) { try { await loadKnown(); await load(id) } catch (e) { lastError = e && e.message } }
+  async function clearAudio(id) { try { const ks = await idbA('readonly', st => st.getAllKeys()); for (const k of ks) if (!id || String(k).startsWith(id + '|')) { await idbA('readwrite', st => st.delete(k)); known.delete(k) } } catch (e) {} }
+
+  return { VOICES, EMO_DE, RT_MB, supported, installed, download, remove, speakers, speak, stop, warm, prefetch, has, clearAudio, bgPending: () => bg.length, cachedCount: () => known.size, error: () => lastError };
 })();

@@ -1,5 +1,5 @@
 /* Darts Spiele – Service Worker: Netz zuerst (immer aktuell), bei fehlendem Netz aus dem Speicher (offline) */
-const C='darts-spiele-v9';
+const C='darts-spiele-v10';
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png',
   './tictactoe/index.html','./tictactoe/icon-192.png','./eroberung/index.html','./eroberung/icon-192.png',
   './klassiker/index.html','./klassiker/icon-192.png','./shared/common.js','./shared/voice-neural.js','./shared/vendor/ort.wasm.min.js','./shared/vendor/piper_phonemize.js'];
