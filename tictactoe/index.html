@@ -239,6 +239,13 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
 .tg{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--p2);border-radius:14px;padding:6px 6px 6px 14px}
 .tg button{min-width:76px;background:#33333c}
 .tg button[aria-pressed=true]{background:var(--gold);color:#17120a}
+.vset{display:grid;gap:10px}
+.vset label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.vset label span{display:flex;justify-content:space-between}
+.vset output{color:var(--gold);font-weight:700}
+.vset select{min-height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:var(--ink);padding:0 10px;font:inherit;font-size:16px}
+.vset input[type=range]{width:100%;accent-color:var(--gold);min-height:32px}
+
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}
@@ -297,6 +304,12 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 <div class="modal hide" id="mSet"><div class="sheet">
   <h2>Einstellungen</h2>
   <div class="tg"><span>Sprachansage</span><button id="voiceT"></button></div>
+  <div class="vset" id="vset">
+    <label><span>Stimme</span><select data-v="voice"></select></label>
+    <label><span>Ansage-Stil</span><select data-v="style"></select></label>
+    <label><span>Tonhöhe <output data-o="pitch"></output></span><input type="range" data-v="pitch" min="0.5" max="1.8" step="0.05"></label>
+    <label><span>Tempo <output data-o="rate"></output></span><input type="range" data-v="rate" min="0.7" max="1.6" step="0.05"></label>
+  </div>
   <button class="x" id="voiceTest">Ansage testen</button>
   <p class="hint" id="voiceInfo" style="margin:0"></p>
   <div class="tg"><span>Soundeffekte</span><button data-t="sound"></button></div>
@@ -598,7 +611,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter')endTurn();
 });
 
-DC.bindVoice($('#voiceT'));DC.bindTest($('#voiceTest'),$('#voiceInfo'));window.__chips=DC.chips($('#pchips'),$('#nameBox'));
+DC.bindVoice($('#voiceT'));DC.bindTest($('#voiceTest'),$('#voiceInfo'));DC.bindSettings($('#vset'));window.__chips=DC.chips($('#pchips'),$('#nameBox'));
 /* ---------- Start ---------- */
 if(S&&S.committed){S=null;U=[];rm('game');rm('undo')}
 renderMenu();
