@@ -4,7 +4,8 @@
 window.NV = (function () {
   const B = window.NV_BASE || {};
   const HF = B.hf || 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main';
-  const HF2 = B.hf2 || 'https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0';
+  const HF2 = B.hf2 || 'https://huggingface.co/rhasspy/piper-voices/resolve/main';
+  const HF3 = B.hf3 || 'https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0';
   const ORT = B.ort || 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist';
   const PH = B.ph || 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build';
   const HERE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/[^/]*$/, '') : '';
@@ -40,6 +41,8 @@ window.NV = (function () {
   const del = k => idb('readwrite', s => s.delete(k));
   const keys = () => idb('readonly', s => s.getAllKeys());
 
+  let lastUrl = '';
+  const ab = async x => x instanceof Blob ? await x.arrayBuffer() : x;
   async function fetchBuf(urls, onp) {
     let lastErr = null;
     for (const url of [].concat(urls)) {
@@ -47,12 +50,12 @@ window.NV = (function () {
         const r = await fetch(url, { mode: 'cors' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const total = +(r.headers.get('Content-Length') || 0);
-        if (!r.body || !r.body.getReader) { const b = await r.arrayBuffer(); onp && onp(b.byteLength, total || b.byteLength); return b }
+        if (!r.body || !r.body.getReader) { const b = await r.blob(); onp && onp(b.size, total || b.size); return b }
         const rd = r.body.getReader(); const parts = []; let got = 0;
         for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onp && onp(got, total) }
-        const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length }
-        return out.buffer;
-      } catch (e) { lastErr = e }
+        if (total && got < total * 0.98) throw new Error('Download unvollständig');
+        return new Blob(parts);
+      } catch (e) { lastErr = e; lastUrl = url }
     }
     throw lastErr || new Error('Download fehlgeschlagen');
   }
@@ -62,7 +65,7 @@ window.NV = (function () {
     { k: 'rt:piper_phonemize.wasm', u: PH + '/piper_phonemize.wasm', mb: 0.6 },
     { k: 'rt:piper_phonemize.data', u: PH + '/piper_phonemize.data', mb: 18 }
   ];
-  const modelFiles = id => { const v = VOICES[id]; return [{ k: 'm:' + id + '.json', u: [HF + '/' + v.path + '.onnx.json', HF2 + '/' + v.path + '.onnx.json'], mb: 0.01 }, { k: 'm:' + id + '.onnx', u: [HF + '/' + v.path + '.onnx', HF2 + '/' + v.path + '.onnx'], mb: v.mb }] };
+  const modelFiles = id => { const v = VOICES[id], u = ext => [HF, HF2, HF3].map(b => b + '/' + v.path + ext); return [{ k: 'm:' + id + '.json', u: u('.onnx.json'), mb: 0.01 }, { k: 'm:' + id + '.onnx', u: u('.onnx'), mb: v.mb }] };
 
   async function installed() {
     try { const k = await keys(); const rt = RT().every(f => k.includes(f.k)); return Object.keys(VOICES).filter(id => rt && k.includes('m:' + id + '.onnx')) } catch (e) { return [] }
@@ -73,12 +76,21 @@ window.NV = (function () {
     return '';
   }
   async function download(id, onp) {
+    try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist() } catch (e) {}
+    /* Speicher sparen: geladene Stimme freigeben; andere Stimmen werden erst nach erfolgreichem Download ersetzt */
+    try { if (eng.sess && eng.sess.release) await eng.sess.release() } catch (e) {}
+    eng.sess = null; eng.id = null; cache.clear();
     const k = await keys().catch(() => []);
     const todo = RT().concat(modelFiles(id)).filter(f => !k.includes(f.k));
     const totalMb = todo.reduce((a, f) => a + f.mb, 0) || 1; let doneMb = 0;
     for (const f of todo) {
-      const buf = await fetchBuf(f.u, (got, tot) => { onp && onp(Math.min(.999, (doneMb + (tot ? got / tot : got / (f.mb * 1048576)) * f.mb) / totalMb)) });
-      await put(f.k, buf); doneMb += f.mb;
+      let buf;
+      try { buf = await fetchBuf(f.u, (got, tot) => { onp && onp(Math.min(.999, (doneMb + (tot ? got / tot : got / (f.mb * 1048576)) * f.mb) / totalMb)) }) }
+      catch (e) { throw new Error('Download von ' + (f.k.replace(/^m:|^rt:/, '')) + ' fehlgeschlagen: ' + (e && e.message || e)) }
+      if (f.k === 'm:' + id + '.onnx') for (const o of Object.keys(VOICES)) if (o !== id) { await del('m:' + o + '.onnx'); await del('m:' + o + '.json') }
+      try { await put(f.k, buf) }
+      catch (e) { throw new Error((e && /quota/i.test(e.name + e.message)) ? 'Zu wenig Speicherplatz am Gerät' : 'Speichern fehlgeschlagen: ' + (e && (e.message || e.name) || e)) }
+      buf = null; doneMb += f.mb;
     }
     onp && onp(1);
   }
@@ -88,7 +100,7 @@ window.NV = (function () {
     if (!(await installed()).length) for (const f of RT()) await del(f.k);
   }
   async function speakers(id) {
-    try { const j = JSON.parse(new TextDecoder().decode(await get('m:' + id + '.json'))); return Object.keys(j.speaker_id_map || {}).map(k => ({ id: k, label: EMO_DE[k] || k })) } catch (e) { return [] }
+    try { const j = JSON.parse(new TextDecoder().decode(await ab(await get('m:' + id + '.json')))); return Object.keys(j.speaker_id_map || {}).map(k => ({ id: k, label: EMO_DE[k] || k })) } catch (e) { return [] }
   }
 
   /* ---------- Laufzeit laden ---------- */
@@ -97,14 +109,14 @@ window.NV = (function () {
   async function initRuntime() {
     if (!window.ort) await loadScript(HERE + 'vendor/ort.wasm.min.js');
     if (!window.createPiperPhonemize) await loadScript(HERE + 'vendor/piper_phonemize.js');
-    const simd = await get('rt:ort-wasm-simd.wasm');
+    const simd = await ab(await get('rt:ort-wasm-simd.wasm'));
     const url = URL.createObjectURL(new Blob([simd], { type: 'application/wasm' }));
     ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false;
     ort.env.wasm.wasmPaths = { 'ort-wasm-simd.wasm': url, 'ort-wasm.wasm': url };
     if (!eng.phUrls) {
       eng.phUrls = {
-        wasm: URL.createObjectURL(new Blob([await get('rt:piper_phonemize.wasm')], { type: 'application/wasm' })),
-        data: URL.createObjectURL(new Blob([await get('rt:piper_phonemize.data')]))
+        wasm: URL.createObjectURL(new Blob([await ab(await get('rt:piper_phonemize.wasm'))], { type: 'application/wasm' })),
+        data: URL.createObjectURL(new Blob([await ab(await get('rt:piper_phonemize.data'))]))
       };
     }
   }
@@ -112,10 +124,12 @@ window.NV = (function () {
     if (eng.id === id && eng.sess) return;
     eng.ready = (async () => {
       await initRuntime();
-      eng.cfg = JSON.parse(new TextDecoder().decode(await get('m:' + id + '.json')));
-      const model = await get('m:' + id + '.onnx');
-      if (!model) throw new Error('Stimme nicht installiert');
-      eng.sess = await ort.InferenceSession.create(model, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+      try { if (eng.sess && eng.sess.release) await eng.sess.release() } catch (e) {}
+      eng.sess = null; cache.clear();
+      eng.cfg = JSON.parse(new TextDecoder().decode(await ab(await get('m:' + id + '.json'))));
+      const raw = await get('m:' + id + '.onnx');
+      if (!raw) throw new Error('Stimme nicht installiert');
+      eng.sess = await ort.InferenceSession.create(new Uint8Array(await ab(raw)), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
       eng.id = id;
     })();
     try { await eng.ready } finally { eng.ready = null }

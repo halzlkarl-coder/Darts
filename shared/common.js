@@ -187,7 +187,7 @@ window.DC = (function () {
       if (sp.length) emo.value = sp.some(x => x.id === voice.emo) ? voice.emo : 'neutral';
       if (sup) { st.textContent = sup; dl.disabled = true; rm.hidden = true; dl.textContent = 'Herunterladen'; return }
       const need = NV.VOICES[voice.nv].mb + (inst.length ? 0 : NV.RT_MB);
-      st.textContent = busy ? 'Lädt … bitte die Seite geöffnet lassen.' : nvReady ? '✓ Installiert – funktioniert jetzt auch offline.' : `Noch nicht installiert. Einmaliger Download ca. ${need} MB (am besten im WLAN).`;
+      st.textContent = busy ? 'Lädt … bitte die Seite geöffnet lassen.' : nvReady ? '✓ Installiert – funktioniert jetzt auch offline.' : `Noch nicht installiert. Download ca. ${need} MB (am besten im WLAN).` + (inst.length ? ' Die bisherige Stimme wird dabei ersetzt, um Platz zu sparen.' : '');
       dl.textContent = nvReady ? 'Probe anhören' : 'Herunterladen'; dl.disabled = busy; rm.hidden = !nvReady || busy;
     }
     en.addEventListener('change', () => { voice.engine = en.value; sv('voice', voice); draw() });
@@ -203,7 +203,7 @@ window.DC = (function () {
         await NV.warm(voice.nv);
         const was = voice.on; voice.on = true; say('Fertig! Die natürliche Stimme ist bereit.', true); voice.on = was;
         draw();
-      } catch (e) { busy = false; bar.hidden = true; await draw(); st.textContent = 'Download fehlgeschlagen (' + (e && e.message) + '). Internetverbindung prüfen und nochmal versuchen.' }
+      } catch (e) { busy = false; bar.hidden = true; await draw(); st.textContent = '⚠ ' + (e && e.message || 'Download fehlgeschlagen') + '. Bitte Internetverbindung prüfen und nochmal versuchen.' }
     });
     rm.addEventListener('click', async () => {
       if (!rm.dataset.a) { rm.dataset.a = 1; rm.textContent = 'Sicher?'; setTimeout(() => { delete rm.dataset.a; rm.textContent = 'Löschen' }, 3000); return }
