@@ -125,14 +125,21 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
 .pi span:first-child{display:flex;gap:1px}
 .pi svg{width:19px;height:19px;transition:opacity .2s}
 .pi svg.used{opacity:.15}
-.arena{display:grid;place-items:center;min-height:0;position:relative}
-#bd{width:min(100%,calc(100dvh - 380px));min-width:260px;aspect-ratio:1;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.arena{display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;align-items:center;min-height:0;gap:6px}
+.ztop{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+#bd{width:min(100%,calc(100dvh - 430px));min-width:260px;aspect-ratio:1;display:block;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:50%}
+#bd.zoomed{border-radius:18px;outline:2px solid var(--ln)}
+.zbar{display:flex;gap:6px}
+.zbar button{width:46px;min-height:44px;padding:0;background:rgba(22,22,26,.85);border:1px solid var(--ln);font-family:var(--hd);font-size:24px;line-height:1}
+.zbar button svg{width:20px;height:20px;display:block;margin:auto}
+.zhint{font-size:13px;color:var(--mute);line-height:1.3}
 #bd [data-n]{cursor:pointer}
-#bd .ring{stroke:#0b0b0d;stroke-width:.7;transition:fill .3s,fill-opacity .3s}
+#bd .ring{stroke:#c9c9c9;stroke-width:.35;transition:fill .3s,fill-opacity .3s}
+#bd .pip{stroke:#000;stroke-width:.6}
 #bd .flash .ring{animation:fl .5s ease-out}
 @keyframes fl{0%{fill:#fff;fill-opacity:1}}
 #bd.joker .w .ring{animation:jk 1s ease-in-out infinite alternate}
-@keyframes jk{to{stroke:var(--gold);stroke-width:1.6}}
+@keyframes jk{to{stroke:var(--gold);stroke-width:1.2}}
 #bd text{font-family:var(--hd);pointer-events:none}
 .status{text-align:center;min-height:24px;font-size:15px;color:var(--mute);line-height:1.3}
 .status b{color:var(--ink)}
@@ -144,7 +151,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
   #game{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1.3fr) minmax(260px,1fr);column-gap:22px}
   .gbar{grid-column:1/-1}
   .arena{grid-row:2/5;grid-column:1}
-  #bd{width:min(100%,calc(100dvh - 100px))}
+  #bd{width:min(100%,calc(100dvh - 150px))}
   .players,.players.n3{grid-column:2;grid-row:2;grid-template-columns:1fr;align-content:start}
   .status{grid-column:2;grid-row:3;text-align:start}
   .ctrls{grid-column:2;grid-row:4;grid-template-columns:1fr}
@@ -158,7 +165,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
     <button data-fs aria-label="Vollbild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
   <div class="players" id="players"></div>
-  <div class="arena"><svg id="bd" viewBox="-128 -128 256 256" aria-label="Dartscheibe – tippe, wo dein Pfeil steckt"></svg></div>
+  <div class="arena"><div class="ztop"><div class="zhint" id="zhint">Mit zwei Fingern zoomen</div><div class="zbar"><button id="zIn" aria-label="Hineinzoomen">+</button><button id="zOut" aria-label="Herauszoomen">−</button><button id="zRst" aria-label="Ganze Scheibe zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg></button></div></div><svg id="bd" viewBox="-128 -128 256 256" aria-label="Dartscheibe – tippe, wo dein Pfeil steckt"></svg></div>
   <div class="status" id="status"></div>
   <div class="ctrls">
     <button id="bMiss" class="miss">Fehlwurf</button>
@@ -212,6 +219,13 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 <div class="modal hide" id="mRules"><div class="sheet">
   <h2>Spielregeln</h2>
   <p>Die Dartscheibe ist die Landkarte: Jedes der 20 Segmente ist ein Land. Zwei bis vier Spieler werfen abwechselnd auf eine echte Scheibe und tippen in der App genau die Stelle an, wo der Pfeil steckt – Single, Double oder Triple.</p>
+  <h3>Die Scheibe in der App</h3>
+  <ul>
+    <li>Aufbau wie im Original: innen Bullseye (rot) und Single Bull (grün), dann das innere Single-Feld, der schmale <b>Triple-Ring</b>, das äußere Single-Feld und ganz außen der schmale <b>Double-Ring</b>.</li>
+    <li>Freie Länder haben die Originalfarben (schwarz/creme, Ringe rot/grün). Eroberte Länder tragen die Spielerfarbe, die weißen Punkte zeigen die Stärke.</li>
+    <li>Der farbige Kreis um die Scheibe zeigt, wer dran ist; die vier Bögen ganz außen sind die Kontinente.</li>
+    <li><b>Zoomen:</b> mit zwei Fingern auseinanderziehen oder mit den Knöpfen + und −, gezoomt mit einem Finger verschieben. Der Zielscheiben-Knopf zeigt wieder die ganze Scheibe.</li>
+  </ul>
   <h3>Wert eines Treffers</h3>
   <div class="ex"><b>Single</b><span>Wert 1</span><b>Double</b><span>Wert 2</span><b>Triple</b><span>Wert 3</span></div>
   <h3>Was ein Treffer bewirkt</h3>
@@ -336,23 +350,23 @@ async function wake(on){try{if(on&&set.wake&&'wakeLock' in navigator&&!wl){wl=aw
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#game').classList.contains('hide'))wake(true)});
 
 /* ---------- Scheibe zeichnen ---------- */
-const R={be:9,sb:18,si:[18,45],t:[45,62],so:[62,80],d:[80,97],lbl:108,ca:[114,121]};
+const K=97/170,R={be:6.35*K,sb:15.9*K,si:[15.9*K,99*K],t:[99*K,107*K],so:[107*K,162*K],d:[162*K,170*K],lbl:108,ca:[116,122]};
 const pt=(r,deg)=>{const a=deg*Math.PI/180;return [(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)]};
 function sector(r1,r2,a1,a2){const [x1,y1]=pt(r2,a1),[x2,y2]=pt(r2,a2),[x3,y3]=pt(r1,a2),[x4,y4]=pt(r1,a1),lg=a2-a1>180?1:0;return `M${x1} ${y1}A${r2} ${r2} 0 ${lg} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${lg} 0 ${x4} ${y4}Z`}
 function buildBoard(){
-  let h=`<circle r="125" fill="#101013"/><circle id="turnRing" r="100.5" fill="none" stroke-width="2.5"/>`;
+  let h=`<circle r="127" fill="#101013"/><circle r="113" fill="#050505"/><circle id="turnRing" r="99.5" fill="none" stroke-width="2.2"/>`;
   CONT.forEach((c,ci)=>{const i0=ORDER.indexOf(c.s[0]);const a1=(i0-.5)*18+1.2,a2=(i0+4.5)*18-1.2;h+=`<path id="ca${ci}" d="${sector(R.ca[0],R.ca[1],a1,a2)}" fill="#2c2c34"/>`;
     const [tx,ty]=pt(124.5,(i0+2)*18);});
   ORDER.forEach((n,i)=>{const a1=i*18-9,a2=i*18+9;
     h+=`<g class="w" id="w${n}">`+[['s',R.si],['t',R.t],['s',R.so],['d',R.d]].map(([m,r],k)=>`<path class="ring" data-n="${n}" data-m="${m}" data-k="${k}" d="${sector(r[0],r[1],a1,a2)}"/>`).join('')+
-      [-3.6,0,3.6].map((o,k)=>{const [x,y]=pt(71,i*18+o);return `<circle class="pip" cx="${x}" cy="${y}" r="2.6" fill="#fff" pointer-events="none"/>`}).join('')+`</g>`;
-    const [lx,ly]=pt(R.lbl,i*18);h+=`<text id="l${n}" x="${lx}" y="${ly}" dy="4" text-anchor="middle" font-size="12.5" fill="#ddd">${n}</text>`;
+      [-3.4,0,3.4].map((o,k)=>{const [x,y]=pt(77,i*18+o);return `<circle class="pip" cx="${x}" cy="${y}" r="2.3" fill="#fff" pointer-events="none"/>`}).join('')+`</g>`;
+    const [lx,ly]=pt(R.lbl,i*18);h+=`<text id="l${n}" x="${lx}" y="${ly}" dy="4.5" text-anchor="middle" font-size="13" fill="#fff">${n}</text>`;
   });
-  h+=`<circle class="ring" data-n="25" data-m="sb" r="${R.sb}" fill="#1f5a39"/><circle class="ring" data-n="25" data-m="be" r="${R.be}" fill="#a52833"/>`;
+  h+=`<circle class="ring" data-n="25" data-m="sb" r="${R.sb}" fill="#1f8a4c"/><circle class="ring" data-n="25" data-m="be" r="${R.be}" fill="#d0313d"/>`;
   $('#bd').innerHTML=h;
 }
-const FREE=[['#26262d','#6a2026','#26262d','#6a2026'],['#1c1c22','#1f5a39','#1c1c22','#1f5a39']];
-const OP=[0,.55,.78,1];
+const FREE=[['#141414','#d0313d','#141414','#d0313d'],['#e8dcc0','#1f8a4c','#e8dcc0','#1f8a4c']];
+const OP=[0,.6,.8,1];
 
 /* ---------- Spiellogik ---------- */
 const NP=()=>S.names.length;
@@ -427,9 +441,9 @@ function render(fl){
   $('#players').innerHTML=S.names.map((nm,p)=>{const on=S.cur===p&&!over,pt=points(p);
     return `<div class="pl ${on?'on':''}" style="--pc:${COL[p]}"><div class="pt"><i></i><span class="pn">${esc(nm)}</span><span class="pp" title="Punkte">${pt.pts}</span></div><div class="pi"><span>${[0,1,2].map(k=>DART(COL[p],!on||k>=S.darts)).join('')}</span><span>${pt.lands} Länder${pt.conts?` · ${pt.conts} Kont.`:''}</span></div></div>`}).join('');
   ORDER.forEach((n,i)=>{const g=$('#w'+n),o=S.own[n],s=S.str[n];
-    g.querySelectorAll('.ring').forEach(r=>{const k=+r.dataset.k;if(o===null){r.setAttribute('fill',FREE[i%2][k]);r.setAttribute('fill-opacity',1)}else{r.setAttribute('fill',COL[o]);r.setAttribute('fill-opacity',Math.min(1,OP[s]+(k%2?.12:0)))}});
+    g.querySelectorAll('.ring').forEach(r=>{const k=+r.dataset.k;if(o===null){r.setAttribute('fill',FREE[i%2][k]);r.setAttribute('fill-opacity',1)}else{r.setAttribute('fill',COL[o]);r.setAttribute('fill-opacity',k%2?1:OP[s])}});
     g.querySelectorAll('.pip').forEach((c,k)=>c.style.display=o!==null&&k<s?'':'none');
-    $('#l'+n).setAttribute('fill',o===null?'#ddd':COL[o]);$('#l'+n).setAttribute('font-weight',o===null?400:700);
+    $('#l'+n).setAttribute('fill',o===null?'#fff':COL[o]);$('#l'+n).setAttribute('font-weight',o===null?400:700);
     g.classList.toggle('flash',n===fl);
   });
   CONT.forEach((k,ci)=>{const o=contOwner(k),e=$('#ca'+ci);e.setAttribute('fill',o===null?'#2c2c34':COL[o]);e.style.filter=o===null?'':`drop-shadow(0 0 4px ${COL[o]})`});
@@ -478,6 +492,21 @@ function renderStats(){
 function open(id){if(id==='mStats')renderStats();if(id==='mSet')seg();$('#'+id).classList.remove('hide')}
 function close(m){m.classList.add('hide')}
 
+/* ---------- Zoom & Verschieben ---------- */
+const bd=$('#bd'),Z={x:-128,y:-128,w:256,block:false,ptr:new Map(),pinch:null,pan:null};
+function setVB(){Z.w=Math.min(256,Math.max(48,Z.w));Z.x=Math.min(128-Z.w,Math.max(-128,Z.x));Z.y=Math.min(128-Z.w,Math.max(-128,Z.y));bd.setAttribute('viewBox',`${Z.x} ${Z.y} ${Z.w} ${Z.w}`);bd.classList.toggle('zoomed',Z.w<255);$('#zhint').textContent=Z.w<255?'Mit einem Finger verschieben':'Mit zwei Fingern zoomen'}
+function toSvg(cx,cy){const r=bd.getBoundingClientRect();return[Z.x+(cx-r.left)/r.width*Z.w,Z.y+(cy-r.top)/r.height*Z.w]}
+function zoomAt(f,sx,sy){const nw=Math.min(256,Math.max(48,Z.w/f));Z.x=sx-(sx-Z.x)*nw/Z.w;Z.y=sy-(sy-Z.y)*nw/Z.w;Z.w=nw;setVB()}
+bd.addEventListener('pointerdown',e=>{Z.ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(Z.ptr.size===2){const [a,b]=[...Z.ptr.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];Z.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),w:Z.w,anchor:toSvg(m[0],m[1])};Z.pan=null;Z.block=true}
+  else if(Z.ptr.size===1){Z.pan={sx:e.clientX,sy:e.clientY,x:Z.x,y:Z.y,moved:false};Z.block=false}});
+bd.addEventListener('pointermove',e=>{if(!Z.ptr.has(e.pointerId))return;Z.ptr.set(e.pointerId,[e.clientX,e.clientY]);const r=bd.getBoundingClientRect();
+  if(Z.pinch&&Z.ptr.size>=2){const [a,b]=[...Z.ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];Z.w=Math.min(256,Math.max(48,Z.pinch.w*Z.pinch.d/Math.max(d,1)));Z.x=Z.pinch.anchor[0]-(m[0]-r.left)/r.width*Z.w;Z.y=Z.pinch.anchor[1]-(m[1]-r.top)/r.height*Z.w;setVB()}
+  else if(Z.pan&&Z.w<255){const dx=e.clientX-Z.pan.sx,dy=e.clientY-Z.pan.sy;if(!Z.pan.moved&&Math.hypot(dx,dy)>10){Z.pan.moved=true;Z.block=true}if(Z.pan.moved){Z.x=Z.pan.x-dx/r.width*Z.w;Z.y=Z.pan.y-dy/r.height*Z.w;setVB()}}});
+function pend(e){Z.ptr.delete(e.pointerId);if(Z.ptr.size<2)Z.pinch=null;if(Z.ptr.size===0){Z.pan=null;if(Z.block)setTimeout(()=>{Z.block=false},60)}}
+['pointerup','pointercancel','pointerleave'].forEach(t=>bd.addEventListener(t,pend));
+bd.addEventListener('wheel',e=>{e.preventDefault();const [sx,sy]=toSvg(e.clientX,e.clientY);zoomAt(e.deltaY<0?1.2:1/1.2,sx,sy)},{passive:false});
+
 /* ---------- Ereignisse ---------- */
 buildBoard();
 document.addEventListener('pointerdown',()=>{if(set.sound)actx()},{passive:true});
@@ -500,7 +529,10 @@ $('#bNew').addEventListener('click',()=>{
 $('#bCont').addEventListener('click',()=>show(true));
 $('#gMenu').addEventListener('click',()=>{persist();show(false)});
 $('#gSnd').addEventListener('click',()=>{set.sound=!set.sound;sv('set',set);render(-1);if(set.sound)snd('hit')});
-$('#bd').addEventListener('click',e=>{const t=e.target.closest('[data-n]');if(!t)return;tap(+t.dataset.n,t.dataset.m)});
+$('#bd').addEventListener('click',e=>{if(Z.block){return}const t=e.target.closest('[data-n]');if(!t)return;tap(+t.dataset.n,t.dataset.m)});
+$('#zIn').addEventListener('click',()=>zoomAt(1.6,Z.x+Z.w/2,Z.y+Z.w/2));
+$('#zOut').addEventListener('click',()=>zoomAt(1/1.6,Z.x+Z.w/2,Z.y+Z.w/2));
+$('#zRst').addEventListener('click',()=>{Z.x=Z.y=-128;Z.w=256;setVB()});
 $('#bMiss').addEventListener('click',miss);
 $('#bUndo').addEventListener('click',undo);
 $('#bEnd').addEventListener('click',endTurn);
