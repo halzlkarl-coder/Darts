@@ -16,6 +16,7 @@ window.DC = (function () {
     } catch (e) {}
   }
   try { if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice } } catch (e) {}
+  let curU = null;
   function say(text, flush) {
     if (!voice.on || !text) return;
     const t = String(text).replace(/–/g, ',').replace(/·/g, ',');
@@ -23,11 +24,40 @@ window.DC = (function () {
     try {
       if (window.AndroidApp && AndroidApp.speak) { AndroidApp.speak(t, flush); return }
       const s = window.speechSynthesis; if (!s) return;
-      if (flush) s.cancel();
-      const u = new SpeechSynthesisUtterance(t);
-      u.lang = 'de-DE'; if (deVoice) u.voice = deVoice; u.rate = 1.05;
-      s.speak(u);
+      if (!deVoice) pickVoice();
+      const go = () => {
+        const u = new SpeechSynthesisUtterance(t);
+        u.lang = 'de-DE'; if (deVoice) u.voice = deVoice; u.rate = 1.05; u.volume = 1;
+        curU = u; /* Referenz halten, sonst bricht manche Browser die Ausgabe ab */
+        s.speak(u);
+        if (s.paused) s.resume();
+      };
+      /* iOS: cancel() direkt vor speak() verschluckt die neue Ansage – kurz warten */
+      if (flush && (s.speaking || s.pending)) { s.cancel(); setTimeout(go, 120) } else go();
     } catch (e) {}
+  }
+  function voiceInfo() {
+    try {
+      if (window.AndroidApp && AndroidApp.speak) {
+        const st = AndroidApp.ttsState ? AndroidApp.ttsState() : 'unbekannt';
+        return st === 'ok' ? 'Android-Sprachausgabe bereit (deutsche Stimme gefunden).'
+          : st === 'init' ? 'Android-Sprachausgabe startet noch – bitte gleich nochmal testen.'
+          : st === 'nolang' ? 'Am Gerät fehlt die deutsche Stimme: Android-Einstellungen → „Sprachausgabe“ / „Text-in-Sprache“ → Deutsch herunterladen.'
+          : 'Android-Sprachausgabe nicht verfügbar: Android-Einstellungen → „Sprachausgabe“ prüfen (z. B. „Sprachdienste von Google“ installieren).';
+      }
+      if (!window.speechSynthesis) return 'Dieser Browser bzw. diese App-Ansicht kann nicht sprechen. In Safari oder Chrome öffnen.';
+      const vs = speechSynthesis.getVoices(), de = vs.filter(v => /^de/i.test(v.lang)).length;
+      return `Browser-Sprachausgabe: ${vs.length ? de + ' deutsche Stimme(n) gefunden' : 'Stimmen werden noch geladen'}. Kein Ton? iPhone nicht lautlos schalten (Schalter seitlich / Kontrollzentrum) und Lautstärke hochdrehen.`;
+    } catch (e) { return 'Sprachausgabe nicht verfügbar.' }
+  }
+  function bindTest(btn, info) {
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const was = voice.on; voice.on = true;
+      say('Test. Einhundertachtzig! Karl, du brauchst vierzig.', true);
+      voice.on = was;
+      if (info) { info.textContent = voiceInfo(); setTimeout(() => { info.textContent = voiceInfo() }, 1200) }
+    });
   }
   function voiceSupported() { return !!((window.AndroidApp && AndroidApp.speak) || window.speechSynthesis) }
   function setVoice(on) { voice.on = !!on; sv('voice', voice); if (on) say('Sprachansage ist an') }
@@ -90,5 +120,5 @@ window.DC = (function () {
     return draw;
   }
 
-  return { say, setVoice, bindVoice, voiceOn: () => voice.on, voiceSupported, profiles, addProfiles, removeProfile, renameProfile, chips, isDefault };
+  return { say, setVoice, bindVoice, bindTest, voiceInfo, voiceOn: () => voice.on, voiceSupported, profiles, addProfiles, removeProfile, renameProfile, chips, isDefault };
 })();

@@ -297,6 +297,8 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 <div class="modal hide" id="mSet"><div class="sheet">
   <h2>Einstellungen</h2>
   <div class="tg"><span>Sprachansage</span><button id="voiceT"></button></div>
+  <button class="x" id="voiceTest">Ansage testen</button>
+  <p class="hint" id="voiceInfo" style="margin:0"></p>
   <div class="tg"><span>Soundeffekte</span><button data-t="sound"></button></div>
   <div class="tg"><span>Vibration bei Treffern</span><button data-t="vib"></button></div>
   <div class="tg"><span>Bildschirm wach halten</span><button data-t="wake"></button></div>
@@ -596,7 +598,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter')endTurn();
 });
 
-DC.bindVoice($('#voiceT'));window.__chips=DC.chips($('#pchips'),$('#nameBox'));
+DC.bindVoice($('#voiceT'));DC.bindTest($('#voiceTest'),$('#voiceInfo'));window.__chips=DC.chips($('#pchips'),$('#nameBox'));
 /* ---------- Start ---------- */
 if(S&&S.committed){S=null;U=[];rm('game');rm('undo')}
 renderMenu();

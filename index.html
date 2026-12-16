@@ -62,6 +62,7 @@ header p{margin:0;color:var(--mute)}
 .add button{min-height:46px;background:var(--gold);color:#17120a}
 .tg{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--p2);border-radius:14px;padding:8px 8px 8px 14px}
 .tg small{color:var(--mute);font-size:13px}
+.tbtn{min-height:46px;border:1px solid var(--ln);border-radius:12px;background:var(--p2);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .tg button{min-width:76px;min-height:46px}
 .tg button[aria-pressed=true]{background:var(--gold);color:#17120a}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -132,6 +133,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <section class="pl">
     <h2>Einstellungen</h2>
     <div class="tg"><span>Sprachansage<br><small>sagt an, wer dran ist, Treffer, Checkouts und Sieger – gilt für alle Spiele</small></span><button id="voiceT"></button></div>
+    <button class="tbtn" id="voiceTest">Ansage testen</button>
+    <p class="sub" id="voiceInfo"></p>
   </section>
   <p class="more">Spielstände und Statistik bleiben auf diesem Gerät gespeichert.</p>
 </main>
@@ -176,7 +179,7 @@ document.getElementById('plist').addEventListener('click',e=>{const b=e.target.c
   else if(b.dataset.del){if(b.dataset.armed){DC.removeProfile(b.dataset.del);drawPl()}else{b.dataset.armed=1;b.textContent='Sicher?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Löschen'}},3000)}}});
 document.getElementById('plist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ren'){e.preventDefault();document.querySelector('[data-save]').click()}});
 document.getElementById('addF').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('addN');if(i.value.trim()){DC.addProfiles([i.value]);i.value='';drawPl()}});
-drawPl();DC.bindVoice(document.getElementById('voiceT'));
+drawPl();DC.bindVoice(document.getElementById('voiceT'));DC.bindTest(document.getElementById('voiceTest'),document.getElementById('voiceInfo'));
 try{if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>

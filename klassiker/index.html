@@ -148,12 +148,12 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
 .kb{font-family:var(--hd);font-size:12px;padding:0 7px;border-radius:999px;background:var(--gold);color:#17120a}
 .lives{letter-spacing:2px;color:var(--pc);font-size:14px}
 .ct{width:100%;border-collapse:collapse;font-size:15px;text-align:center}
-.ct th,.ct td{padding:3px 4px;border-bottom:1px solid var(--ln)}
+.ct th,.ct td{padding:1px 4px;border-bottom:1px solid var(--ln)}
 .ct th{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
 .ct th.on{color:var(--gold)}
 .ct td.t{font-family:var(--hd);color:var(--gold);font-size:17px}
 .ct tr.cl td{opacity:.35}
-.ct .mk{font-family:var(--hd);font-size:20px;line-height:1}
+.ct .mk{font-family:var(--hd);font-size:18px;line-height:1.1}
 .ct tr.pts td{font-family:var(--hd);font-size:20px;border-bottom:0}
 .visit{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;min-height:32px}
 .vd{display:flex;gap:5px}
@@ -167,7 +167,26 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
 .zbar{display:flex;gap:6px}
 .zbar button{width:46px;min-height:42px;padding:0;background:rgba(22,22,26,.85);border:1px solid var(--ln);font-family:var(--hd);font-size:24px;line-height:1}
 .zbar button svg{width:20px;height:20px;display:block;margin:auto}
-.zhint{font-size:13px;color:var(--mute);line-height:1.3}
+.zhint{font-size:13px;color:var(--mute);line-height:1.3;flex:1;text-align:center}
+.im{flex:none;padding:4px}.im button{min-height:38px;font-size:14px;padding:0 12px}
+.pad{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mods button{min-height:46px;font-family:var(--hd);font-size:20px;background:var(--p1);border:2px solid var(--ln)}
+.mods button[data-mod=s][aria-pressed=true]{border-color:#e8dcc0;background:#2b2a26}
+.mods button[data-mod=d][aria-pressed=true]{border-color:#d0313d;background:#d0313d;color:#fff;box-shadow:0 0 16px rgba(208,49,61,.5)}
+.mods button[data-mod=t][aria-pressed=true]{border-color:#1f8a4c;background:#1f8a4c;color:#fff;box-shadow:0 0 16px rgba(31,138,76,.5)}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(34px,1fr);gap:6px;min-height:0}
+.keys.cr{grid-template-columns:repeat(3,minmax(0,1fr))}
+.keys.cr .b25{grid-column:span 1}.keys.cr .bull{grid-column:span 2}
+.keys button{min-height:0;height:100%;padding:0;font-family:var(--hd);font-size:clamp(20px,5.5vw,28px);background:var(--p1);border:1px solid var(--ln);border-radius:12px}
+.keys button:active{transform:scale(.95);background:#2b2b33}
+.keys button.dim{opacity:.25}
+.keys button.tgt{border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 14px rgba(255,197,61,.35)}
+.keys button.kc{color:var(--kc);border-color:var(--kc)}
+.keys .bull{grid-column:span 2;color:var(--gold)}
+.keys .b25{grid-column:span 3;color:#7fd3a0}
+.keys.md button:not(.bull):not(.b25):not(.tgt):not(.kc){color:#ff7b85}.keys.mt button:not(.bull):not(.b25):not(.tgt):not(.kc){color:#6ee7a0}
+.arena.pm #bd,.arena.pm #zbar,.arena.pm #zhint{display:none}.arena:not(.pm) #pad{display:none}
 #bd{height:100%;max-width:100%;aspect-ratio:1;min-height:200px;display:block;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:50%}
 #bd.zoomed{border-radius:18px;outline:2px solid var(--ln)}
 #bd [data-n]{cursor:pointer}
@@ -202,7 +221,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
   </div>
   <div id="sb"></div>
   <div class="visit" id="visit"></div>
-  <div class="arena"><div class="ztop"><div class="zhint" id="zhint">Mit zwei Fingern zoomen</div><div class="zbar"><button id="zIn" aria-label="Hineinzoomen">+</button><button id="zOut" aria-label="Herauszoomen">−</button><button id="zRst" aria-label="Ganze Scheibe zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg></button></div></div><svg id="bd" viewBox="-128 -128 256 256" aria-label="Dartscheibe – tippe, wo dein Pfeil steckt"></svg></div>
+  <div class="arena"><div class="ztop"><div class="seg im" id="imSeg"><button data-im="pad">Zahlen</button><button data-im="board">Scheibe</button></div><div class="zhint" id="zhint">Mit zwei Fingern zoomen</div><div class="zbar" id="zbar"><button id="zIn" aria-label="Hineinzoomen">+</button><button id="zOut" aria-label="Herauszoomen">−</button><button id="zRst" aria-label="Ganze Scheibe zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg></button></div></div><svg id="bd" viewBox="-128 -128 256 256" aria-label="Dartscheibe – tippe, wo dein Pfeil steckt"></svg><div id="pad" class="pad"><div class="mods" id="mods"><button data-mod="s">Single</button><button data-mod="d">Double</button><button data-mod="t">Triple</button></div><div class="keys" id="keys"></div></div></div>
   <div class="status" id="status"></div>
   <div class="ctrls">
     <button id="bMiss" class="miss">Fehlwurf</button>
@@ -253,7 +272,7 @@ table.st{width:100%;border-collapse:collapse;font-size:15px}
 
 <div class="modal hide" id="mRules"><div class="sheet">
   <h2>Spielregeln</h2>
-  <p>Ihr werft auf eine echte Scheibe und tippt jeden Pfeil auf der Scheibe in der App an – genau dort, wo er steckt (zum Zoomen zwei Finger auseinanderziehen oder + drücken). Pfeile neben der Scheibe: „Fehlwurf“. Jeder hat drei Pfeile pro Aufnahme.</p>
+  <p>Ihr werft auf eine echte Scheibe und tragt jeden Pfeil ein. Zwei Eingabearten (oben umschaltbar): <b>Zahlen</b> – bei Bedarf zuerst <b>Double</b> oder <b>Triple</b> antippen, dann die Zahl (danach springt es automatisch zurück auf Single); oder <b>Scheibe</b> – genau dort tippen, wo der Pfeil steckt (zoombar). Pfeile neben der Scheibe: „Fehlwurf“. Jeder hat drei Pfeile pro Aufnahme.</p>
   <h3>301 / 501 / 701</h3>
   <ul>
     <li>Alle starten mit derselben Punktzahl; jeder Treffer wird abgezogen. Wer genau auf 0 kommt, gewinnt das Leg.</li>
@@ -292,6 +311,8 @@ table.st{width:100%;border-collapse:collapse;font-size:15px}
 <div class="modal hide" id="mSet"><div class="sheet">
   <h2>Einstellungen</h2>
   <div class="tg"><span>Sprachansage</span><button id="voiceT"></button></div>
+  <button class="x" id="voiceTest">Ansage testen</button>
+  <p class="hint" id="voiceInfo" style="margin:0"></p>
   <div class="tg"><span>Soundeffekte</span><button data-t="sound"></button></div>
   <div class="tg"><span>Vibration bei Treffern</span><button data-t="vib"></button></div>
   <div class="tg"><span>Bildschirm wach halten</span><button data-t="wake"></button></div>
@@ -344,7 +365,8 @@ const DART=(c,used)=>`<svg viewBox="0 0 32 32" width="14" height="14" style="opa
 const SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
 const SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 
-let set=Object.assign({sound:true,vib:true,wake:false},ld('set',{}));
+let set=Object.assign({sound:true,vib:true,wake:false,input:'pad'},ld('set',{}));
+let MOD='s';
 let cfg=Object.assign({mode:'x01',names:['',''],start:501,din:'s',dout:'d',bo:1,crPts:'on',atcJump:'off',atcBull:'off',kiLives:3},ld('cfg',{}));
 let S=ld('game',null), U=ld('undo',[]);
 
@@ -633,6 +655,7 @@ function render(fl){
   if(S.mode==='atc'&&!over){const tg=SEQ()[S.t[p]];if(tg===25){$('#bSB').classList.add('tgt')}else if(tg)$('#w'+tg).classList.add('tgt')}
   if(S.mode==='ki')S.names.forEach((_,i)=>{if(S.dead[i])return;const n=S.num[i];$('#l'+n).setAttribute('fill',COL[i]);$('#w'+n+' [data-k="3"]').setAttribute('fill',COL[i])});
   if(S.mode==='x01'&&!over&&S.inn[p]){const a=advice(S.rem[p],3-S.visit.length,o.dout);if(a&&a.p&&(a.t==='co'||a.t==='setup')){const f=a.p[0];if(f==='Bull'||f==='25')$('#bSB').classList.add('tgt');else $('#w'+f.replace(/^[TD]/,'')).classList.add('tgt')}}
+  renderPad();
   const mp=S.msgP??p;$('#status').innerHTML=over?'':S.msg?`<b style="color:${COL[mp]}">${esc(S.names[mp])}</b>: ${esc(S.msg)}`+(mp!==p?` · jetzt <b style="color:${COL[p]}">${esc(S.names[p])}</b>`:''):`<b style="color:${COL[p]}">${esc(S.names[p])}</b> ist dran`;
   $('#bMiss').disabled=$('#bEnd').disabled=!!over;$('#bUndo').disabled=!U.length;
   $('#gSnd').innerHTML=set.sound?SND_ON:SND_OFF;
@@ -653,6 +676,26 @@ function render(fl){
   }else $('#mWin').classList.add('hide');
   if(fl)setTimeout(()=>{const g=$('#w'+fl);if(g)g.classList.remove('flash')},450);
 }
+
+/* ---------- Zahlenfeld ---------- */
+function renderPad(){
+  const pm=set.input!=='board';$('.arena').classList.toggle('pm',pm);
+  $$('#imSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.im===(pm?'pad':'board')));
+  if(!pm||!S)return;
+  $$('#mods button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mod===MOD));
+  const pre={s:'',d:'D',t:'T'}[MOD],p=S.cur,over=S.over;
+  let tg=null,kc={};
+  if(S.mode==='atc'&&!over)tg=SEQ()[S.t[p]];
+  if(S.mode==='x01'&&!over&&S.inn[p]){const a=advice(S.rem[p],3-S.visit.length,S.o.dout);if(a&&a.p&&(a.t==='co'||a.t==='setup')){const f=a.p[0];tg=f==='Bull'||f==='25'?25:+f.replace(/^[TD]/,'')}}
+  if(S.mode==='ki')S.names.forEach((_,i)=>{if(!S.dead[i])kc[S.num[i]]=COL[i]});
+  const nums=S.mode==='cr'?[20,19,18,17,16,15]:Array.from({length:20},(_,i)=>i+1);
+  const keys=nums.map(n=>`<button data-n="${n}" class="${tg===n?'tgt':''} ${kc[n]?'kc':''}" ${kc[n]?`style="--kc:${kc[n]}"`:''}>${pre}${n}</button>`).join('');
+  $('#keys').className='keys'+(MOD==='d'?' md':MOD==='t'?' mt':'')+(S.mode==='cr'?' cr':'');
+  $('#keys').innerHTML=keys+`<button data-n="25" data-m="sb" class="b25 ${tg===25?'tgt':''}" ${MOD==='t'?'disabled':''}>25</button><button data-n="25" data-m="be" class="bull ${tg===25?'tgt':''}" ${MOD==='t'?'disabled':''}>Bull</button>`;
+}
+$('#mods').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(!b)return;MOD=(MOD===b.dataset.mod&&MOD!=='s')?'s':b.dataset.mod;renderPad()});
+$('#keys').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||b.disabled)return;const n=+b.dataset.n;const m=b.dataset.m||MOD;MOD='s';tapBoard(n,m)});
+$('#imSeg').addEventListener('click',e=>{const b=e.target.closest('[data-im]');if(!b)return;set.input=b.dataset.im;sv('set',set);Z.x=Z.y=-128;Z.w=256;setVB();render(0)});
 
 /* ---------- Menü ---------- */
 let drawChips=null;
@@ -694,7 +737,7 @@ $('#plist').addEventListener('input',e=>{const i=+e.target.dataset.i;cfg.names[i
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;cfg.names.splice(+b.dataset.r,1);sv('cfg',cfg);renderPlayers()});
 $('#addP').addEventListener('click',()=>{if(cfg.names.length>=8)return;cfg.names.push('');sv('cfg',cfg);renderPlayers();const ins=$$('#plist input');ins[ins.length-1].focus()});
 drawChips=DC.chips($('#pchips'),$('#plist'));
-DC.bindVoice($('#voiceT'));
+DC.bindVoice($('#voiceT'));DC.bindTest($('#voiceTest'),$('#voiceInfo'));
 $$('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k,v=b.dataset.v;
   cfg[k]=['start','bo','kiLives'].includes(k)?+v:v;sv('cfg',cfg);if(k==='mode')renderPlayers();seg()}));
 $$('[data-t]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t;set[k]=!set[k];sv('set',set);seg();if(k==='wake')wake(!$('#game').classList.contains('hide'));if(k==='sound'&&set.sound)snd('hit')}));
