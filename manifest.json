@@ -1,7 +1,7 @@
 {
-  "name": "Darts Tic Tac Toe",
-  "short_name": "Darts TTT",
-  "description": "Tic-Tac-Toe mit echter Dartscheibe – zwei Spieler, drei Pfeile, drei in einer Reihe.",
+  "name": "Darts Spiele",
+  "short_name": "Darts Spiele",
+  "description": "Spiele für die echte Dartscheibe: Tic Tac Toe und Eroberung.",
   "lang": "de",
   "start_url": "./index.html",
   "scope": "./",
