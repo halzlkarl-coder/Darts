@@ -145,6 +145,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
 .pc.on .pv{color:var(--gold)}
 .ps{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
 .bar{height:6px;border-radius:3px;background:var(--p2);overflow:hidden}.bar b{display:block;height:100%;background:var(--pc)}
+.lv{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;color:var(--mute);min-height:20px;margin-top:2px}
+.lv i{font-style:normal;font-family:var(--hd);font-size:14px;color:#d6d6dd;background:var(--p2);border-radius:6px;padding:0 6px;line-height:20px}
+.lv b{font-family:var(--hd);font-size:14px;color:var(--ink);font-weight:500;margin-left:2px}.lv b.bu{color:#ff7b85}
+.lvr td{font-size:12px;color:var(--mute);font-family:var(--hd);padding-bottom:3px;white-space:nowrap}
 .kb{font-family:var(--hd);font-size:12px;padding:0 7px;border-radius:999px;background:var(--gold);color:#17120a}
 .lives{letter-spacing:2px;color:var(--pc);font-size:14px}
 .ct{width:100%;border-collapse:collapse;font-size:15px;text-align:center}
@@ -496,7 +500,7 @@ function newGame(names,first){
   if(S.mode==='ki'){const nums=shuffle(Array.from({length:20},(_,i)=>i+1));S.num=names.map((_,i)=>nums[i]);S.lives=Array(np).fill(o.kiLives);S.kil=Array(np).fill(false);S.dead=Array(np).fill(false)}
   startVisit();U=[];
 }
-function newLeg(first){S.legNo++;S.rem=S.names.map(()=>S.o.start);S.inn=S.names.map(()=>S.o.din==='s');S.cur=(S.first+S.legNo-1)%NP();S.round=1;S.vc=0;S.visit=[];S.over=null;if(!first)startVisit()}
+function newLeg(first){S.legNo++;S.rem=S.names.map(()=>S.o.start);S.inn=S.names.map(()=>S.o.din==='s');S.cur=(S.first+S.legNo-1)%NP();S.round=1;S.vc=0;S.lastV={};S.visit=[];S.over=null;if(!first)startVisit()}
 function startVisit(){S.visit=[];S.vPts=0;S.bust=false;S.endV=false;if(S.mode==='x01'){S.vStart=S.rem[S.cur];S.vIn=S.inn[S.cur]}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function snap(){U.push(JSON.stringify(S));if(U.length>120)U.shift()}
@@ -517,6 +521,7 @@ function post(fl){
 }
 function endVisit(){
   const p=S.cur;let spk='';
+  S.lastV=S.lastV||{};S.lastV[p]={d:S.visit.slice(),s:S.mode==='x01'?(S.bust?'bust':S.vPts):null};
   if(S.mode==='x01'){
     if(S.bust){spk='Überworfen';snd('bust')}
     else{if(S.vPts===180){S.st.c180[p]++;spk='Einhundertachtzig!';snd('big')}else spk=S.vPts===0?'Keine Punkte':String(S.vPts)}
@@ -644,12 +649,14 @@ function render(fl){
   if(S.mode==='x01')meta+=`<br>Runde <b>${S.round}</b>`;
   $('#meta').innerHTML=meta;
   const card=(i,inner,extra='')=>`<div class="pc ${S.cur===i&&!over?'on':''} ${extra}" style="--pc:${COL[i]}"><div class="pt"><i></i><span class="pn">${esc(S.names[i])}</span>${S.cur===i&&!over?[0,1,2].map(k=>DART(COL[i],k<S.visit.length)).join(''):''}</div>${inner}</div>`;
+  const lastV=i=>{const v=S.lastV&&S.lastV[i];if(!v)return '<div class="lv"><span>Letzte: –</span></div>';
+    return `<div class="lv">${v.d.map(x=>`<i>${esc(x)}</i>`).join('')}${v.s===null?'':v.s==='bust'?'<b class="bu">Bust</b>':`<b>= ${v.s}</b>`}</div>`};
   let sb='';
-  if(S.mode==='x01')sb=`<div class="cards">${S.names.map((n,i)=>card(i,`<div class="pv">${S.rem[i]}</div><div class="ps"><span>Ø ${avg(S.st.p[i],S.st.d[i])}</span><span>${o.bo>1?'Legs '+S.legs[i]:(S.inn[i]?'':'nicht eröffnet')}</span></div>`)).join('')}</div>`;
-  if(S.mode==='atc'){const sq=SEQ();sb=`<div class="cards">${S.names.map((n,i)=>card(i,`<div class="pv">${S.t[i]>=sq.length?'✓':lab(sq[S.t[i]])}</div><div class="bar"><b style="width:${Math.round(S.t[i]/sq.length*100)}%"></b></div><div class="ps"><span>Ziel</span><span>${S.st.d[i]} Pfeile</span></div>`)).join('')}</div>`}
-  if(S.mode==='ki')sb=`<div class="cards">${S.names.map((n,i)=>card(i,`<div class="pt"><span class="pv" style="color:${COL[i]}">D${S.num[i]}</span>${S.kil[i]&&!S.dead[i]?'<span class="kb">KILLER</span>':''}</div><div class="ps"><span class="lives">${S.dead[i]?'raus':'●'.repeat(S.lives[i])+'<span style="opacity:.2">'+'●'.repeat(Math.max(0,o.kiLives-S.lives[i]))+'</span>'}</span></div>`,S.dead[i]?'dead':'')).join('')}</div>`;
+  if(S.mode==='x01')sb=`<div class="cards">${S.names.map((n,i)=>card(i,`<div class="pv">${S.rem[i]}</div><div class="ps"><span>Ø ${avg(S.st.p[i],S.st.d[i])}</span><span>${o.bo>1?'Legs '+S.legs[i]:(S.inn[i]?'':'nicht eröffnet')}</span></div>${lastV(i)}`)).join('')}</div>`;
+  if(S.mode==='atc'){const sq=SEQ();sb=`<div class="cards">${S.names.map((n,i)=>card(i,`<div class="pv">${S.t[i]>=sq.length?'✓':lab(sq[S.t[i]])}</div><div class="bar"><b style="width:${Math.round(S.t[i]/sq.length*100)}%"></b></div><div class="ps"><span>Ziel</span><span>${S.st.d[i]} Pfeile</span></div>${lastV(i)}`)).join('')}</div>`}
+  if(S.mode==='ki')sb=`<div class="cards">${S.names.map((n,i)=>card(i,`<div class="pt"><span class="pv" style="color:${COL[i]}">D${S.num[i]}</span>${S.kil[i]&&!S.dead[i]?'<span class="kb">KILLER</span>':''}</div><div class="ps"><span class="lives">${S.dead[i]?'raus':'●'.repeat(S.lives[i])+'<span style="opacity:.2">'+'●'.repeat(Math.max(0,o.kiLives-S.lives[i]))+'</span>'}</span></div>${lastV(i)}`,S.dead[i]?'dead':'')).join('')}</div>`;
   if(S.mode==='cr'){
-    sb=`<table class="ct"><thead><tr><th></th>${S.names.map((n,i)=>`<th class="${S.cur===i&&!over?'on':''}" style="color:${S.cur===i&&!over?'':COL[i]}">${esc(n)}</th>`).join('')}</tr></thead><tbody>`+
+    sb=`<table class="ct"><thead><tr><th></th>${S.names.map((n,i)=>`<th class="${S.cur===i&&!over?'on':''}" style="color:${S.cur===i&&!over?'':COL[i]}">${esc(n)}</th>`).join('')}</tr><tr class="lvr"><td></td>${S.names.map((_,i)=>{const v=S.lastV&&S.lastV[i];return `<td>${v?v.d.map(esc).join(' '):'–'}</td>`}).join('')}</tr></thead><tbody>`+
       CT.map((t,ti)=>`<tr class="${S.names.every((_,q)=>S.mk[q][ti]>=3)?'cl':''}"><td class="t">${lab(t)}</td>${S.names.map((_,q)=>`<td class="mk" style="color:${COL[q]}">${marksSym(S.mk[q][ti])}</td>`).join('')}</tr>`).join('')+
       (o.crPts==='on'?`<tr class="pts"><td class="t">Pkt</td>${S.pts.map(x=>`<td>${x}</td>`).join('')}</tr>`:'')+`</tbody></table>`;
   }
