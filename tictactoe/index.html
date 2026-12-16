@@ -36,6 +36,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
 #menu{max-width:560px;margin:0 auto;padding:18px 16px 36px;display:flex;flex-direction:column;gap:16px}
 .hub{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--p1);border:1px solid var(--ln);color:var(--ink);text-decoration:none;font-weight:600}
 .hub:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chl{font-size:13px;color:var(--mute)}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;background:var(--p2);border:1px solid var(--ln);font-size:14px}
+
 .logo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding-top:6px}
 .logo svg{width:min(52vw,210px);height:auto;filter:drop-shadow(0 0 26px rgba(255,197,61,.28))}
 .logo h1{font-size:clamp(36px,10vw,52px);text-shadow:0 0 18px rgba(255,197,61,.35)}
@@ -89,11 +93,12 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
     </div>
     <div>
       <p class="lbl">Spielernamen</p>
-      <div style="display:grid;gap:10px">
+      <div style="display:grid;gap:10px" id="nameBox">
         <label class="nm r"><b>X</b><input id="n1" maxlength="16" placeholder="Spieler 1" autocomplete="off"></label>
         <label class="nm b"><b>O</b><input id="n2" maxlength="16" placeholder="Spieler 2" autocomplete="off"></label>
         <label class="nm g" id="n3w"><b>△</b><input id="n3" maxlength="16" placeholder="Spieler 3" autocomplete="off"></label>
       </div>
+      <div class="chips" id="pchips" style="margin-top:10px"></div>
     </div>
     <div>
       <p class="lbl">Spielbrett</p>
@@ -291,6 +296,7 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 
 <div class="modal hide" id="mSet"><div class="sheet">
   <h2>Einstellungen</h2>
+  <div class="tg"><span>Sprachansage</span><button id="voiceT"></button></div>
   <div class="tg"><span>Soundeffekte</span><button data-t="sound"></button></div>
   <div class="tg"><span>Vibration bei Treffern</span><button data-t="vib"></button></div>
   <div class="tg"><span>Bildschirm wach halten</span><button data-t="wake"></button></div>
@@ -336,6 +342,7 @@ th{color:var(--mute);font-weight:600;font-size:13px}
 <div id="toast"></div>
 <canvas id="fx" class="hide"></canvas>
 
+<script src="../shared/common.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -436,7 +443,7 @@ function hit(i,seg){
   if(S.own[i]!==null){msg=`${lab(n)} – Feld schon belegt`;snd('miss')}
   else if(S.mode==='pro'&&!special(n)&&!segOk(n,seg)){msg=`${segName(n,seg)} – zählt nicht`;snd('miss')}
   else{S.own[i]=p;S.st.h[p]++;ok=true;msg=`${special(n)?(n===DBL?'Double-Feld':'Triple-Feld'):S.mode==='pro'?segName(n,seg):lab(n)} – erobert!`;snd('hit');vib(35)}
-  S.last={p,msg};after(ok?i:-1);
+  S.last={p,msg};DC.say(msg,true);after(ok?i:-1);
 }
 function miss(){if(!S||S.over)return;snap();const p=S.cur;S.st.d[p]++;S.darts--;S.last={p,msg:'Fehlwurf'};snd('miss');vib(15);after(-1)}
 function after(i){
@@ -446,7 +453,7 @@ function after(i){
   else if(i>=0||S.darts<=0)switchP();
   persist();render(i);
 }
-function switchP(){S.cur=(S.cur+1)%S.names.length;S.darts=3;setTimeout(()=>{toast(`${S.names[S.cur]} ist dran`,S.cur);snd('sw')},S.last&&S.last.msg.endsWith('!')?250:120)}
+function switchP(){S.cur=(S.cur+1)%S.names.length;S.darts=3;setTimeout(()=>{toast(`${S.names[S.cur]} ist dran`,S.cur);snd('sw');DC.say(`${S.names[S.cur]} ist dran`,false)},S.last&&S.last.msg.endsWith('!')?250:120)}
 function endTurn(){if(!S||S.over)return;snap();S.last={p:S.cur,msg:'Runde beendet'};switchP();persist();render(-1)}
 function undo(){
   if(!U.length){toast('Nichts zum Rückgängigmachen');return}
@@ -454,7 +461,7 @@ function undo(){
   S=JSON.parse(U.pop());stopFx();persist();render(-1);toast('Letzter Wurf zurückgenommen');
 }
 function finishLeg(w,line){
-  S.over={w,line};
+  S.over={w,line};DC.say(w===null?'Unentschieden':`${S.names[w]} gewinnt ${S.legs[w]+1>=need()?'das Match':'das Leg'}`,false);
   if(w!==null){S.legs[w]++;if(S.legs[w]>=need())S.done=true;setTimeout(()=>{snd('win');confetti();vib([60,40,120])},200)}
   else snd('draw');
 }
@@ -509,7 +516,7 @@ function seg(){
   $('#boHint').textContent=cfg.np===3&&cfg.bo>1?`Wer zuerst ${Math.ceil(cfg.bo/2)} Legs gewinnt, holt das Match.`:'';
   $$('[data-t]').forEach(b=>{const on=!!set[b.dataset.t];b.setAttribute('aria-pressed',on);b.textContent=on?'An':'Aus'});
 }
-function renderMenu(){
+function renderMenu(){if(window.__chips)window.__chips();
   $('#n1').value=cfg.n1;$('#n2').value=cfg.n2;$('#n3').value=cfg.n3;seg();
   const c=$('#bCont');
   if(S&&!S.committed){c.classList.remove('hide');c.innerHTML='Spiel fortsetzen · '+S.names.map((x,i)=>`<span class="c${i}">${esc(x)}</span> ${S.legs[i]}`).join(' : ')}
@@ -554,8 +561,8 @@ $('#bNew').addEventListener('click',()=>{
   const names=[cfg.n1,cfg.n2,cfg.n3].slice(0,cfg.np).map((x,i)=>(x||'').trim()||'Spieler '+(i+1));
   names.forEach((x,i)=>{for(let j=0;j<i;j++)if(names[j].toLowerCase()===x.toLowerCase())names[i]=x+' ('+(i+1)+')'});
   const size=cfg.np===3&&cfg.size===3?4:cfg.size;
-  newMatch(names,0,{mode:cfg.mode,diff:set.diff,layout:cfg.layout,bo:cfg.bo,size});persist();show(true);
-  setTimeout(()=>{toast(`${S.names[S.cur]} beginnt`,S.cur);snd('sw')},250);
+  DC.addProfiles(names);newMatch(names,0,{mode:cfg.mode,diff:set.diff,layout:cfg.layout,bo:cfg.bo,size});persist();show(true);
+  setTimeout(()=>{toast(`${S.names[S.cur]} beginnt`,S.cur);snd('sw');DC.say(`${S.names[S.cur]} beginnt`)},250);
 });
 $('#bCont').addEventListener('click',()=>show(true));
 $('#gMenu').addEventListener('click',()=>{persist();show(false)});
@@ -569,7 +576,7 @@ $('#wUndo').addEventListener('click',()=>{close($('#mWin'));undo()});
 $('#wNext').addEventListener('click',()=>{
   close($('#mWin'));stopFx();
   if(S.done){commit();const o=S;newMatch(o.names,(o.first+1)%o.names.length,{mode:o.mode,diff:o.diff,layout:o.layout,bo:o.bo,size:o.size})}else newLeg();
-  persist();render(-1);setTimeout(()=>{toast(`${S.names[S.cur]} beginnt`,S.cur);snd('sw')},200);
+  persist();render(-1);setTimeout(()=>{toast(`${S.names[S.cur]} beginnt`,S.cur);snd('sw');DC.say(`${S.names[S.cur]} beginnt`)},200);
 });
 $('#wMenu').addEventListener('click',()=>{close($('#mWin'));stopFx();if(S.done){commit();S=null;U=[];rm('game');rm('undo')}else persist();show(false)});
 
@@ -589,6 +596,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter')endTurn();
 });
 
+DC.bindVoice($('#voiceT'));window.__chips=DC.chips($('#pchips'),$('#nameBox'));
 /* ---------- Start ---------- */
 if(S&&S.committed){S=null;U=[];rm('game');rm('undo')}
 renderMenu();

@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Darts Klassiker</title>
+<meta name="claude:search" content="Darts Klassiker is a scorer for a real dartboard with the classic games 301, 501 and 701 with single or double in and single, double or master out and checkout suggestions, plus Cricket, Around the Clock and Killer for one to eight players. Players tap where the dart landed on a zoomable realistic dartboard. Dark neon sports-bar look, voice announcements, statistics with averages and history.">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--p1:#16161a;--p2:#222228;--ln:#2f2f38;--ink:#f3f3f5;--mute:#a0a0ab;--gold:#ffc53d;--r:18px;--hd:'Oswald',Impact,'Arial Narrow',sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% -10%,#221d10 0%,#0b0b0d 60%) fixed,#0b0b0d;color:var(--ink);font:16px/1.5 'Barlow',system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 16px;background:var(--p2);font-weight:600;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#menu{max-width:560px;margin:0 auto;padding:18px 16px 36px;display:flex;flex-direction:column;gap:16px}
+.hub{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--p1);border:1px solid var(--ln);color:var(--ink);text-decoration:none;font-weight:600}
+.logo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.logo svg{width:min(44vw,180px);height:auto;filter:drop-shadow(0 0 26px rgba(255,197,61,.28))}
+.logo h1{font-size:clamp(36px,10vw,52px);text-shadow:0 0 18px rgba(255,197,61,.35)}
+.logo p{margin:0;color:var(--mute)}
+.card{background:var(--p1);border:1px solid var(--ln);border-radius:var(--r);padding:16px;display:grid;gap:14px}
+.lbl{font-size:14px;color:var(--mute);margin:0 0 6px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;background:var(--p2);padding:5px;border-radius:14px}
+.seg.g2{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{background:none;min-height:44px;font-size:15px;padding:0 6px;line-height:1.15}
+.seg button[aria-pressed=true]{background:var(--gold);color:#17120a;box-shadow:0 0 14px rgba(255,197,61,.35)}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.pr{display:flex;align-items:center;gap:8px;background:var(--p2);border-radius:14px;padding:0 6px 0 14px;border:2px solid var(--pc)}
+.pr i{width:14px;height:14px;border-radius:50%;background:var(--pc);box-shadow:0 0 8px var(--pc);flex:none}
+.pr input{flex:1;background:none;border:0;min-height:50px;font-size:17px;outline:none}
+.pr button{min-height:40px;width:40px;padding:0;background:#2e2e36;font-size:20px}
+.addp{background:none;border:2px dashed var(--ln);width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chl{font-size:13px;color:var(--mute)}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;background:var(--p2);border:1px solid var(--ln);font-size:14px}
+.big{background:var(--gold);color:#17120a;font-family:var(--hd);font-size:24px;min-height:62px;width:100%;box-shadow:0 0 30px rgba(255,197,61,.35)}
+.cont{background:var(--p2);border:2px solid var(--gold);width:100%;min-height:58px;font-size:17px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row button{background:var(--p1);border:1px solid var(--ln)}
+</style>
+<section id="menu">
+  <a id="bHub" class="hub" href="../index.html">← Alle Spiele</a>
+  <div class="logo">
+    <svg viewBox="-110 -110 220 220" aria-hidden="true"><circle r="106" fill="#050505" stroke="#ffc53d" stroke-width="3"/><g id="logoB"></g>
+      <text y="14" text-anchor="middle" font-family="Oswald,Impact,sans-serif" font-size="46" font-weight="700" fill="#ffc53d" stroke="#050505" stroke-width="7" paint-order="stroke">501</text></svg>
+    <h1>Darts Klassiker</h1>
+    <p>301 · 501 · Cricket · Rund um die Uhr · Killer</p>
+  </div>
+
+  <button id="bCont" class="cont hide"></button>
+
+  <div class="card">
+    <div>
+      <p class="lbl">Spielart</p>
+      <div class="seg g2" data-k="mode"><button data-v="x01">301 / 501</button><button data-v="cr">Cricket</button><button data-v="atc">Rund um die Uhr</button><button data-v="ki">Killer</button></div>
+      <p class="hint" id="modeHint"></p>
+    </div>
+    <div>
+      <p class="lbl" id="plLbl">Spieler</p>
+      <div style="display:grid;gap:8px" id="plist"></div>
+      <button class="addp" id="addP" style="margin-top:8px">+ Spieler hinzufügen</button>
+      <div class="chips" id="pchips" style="margin-top:10px"></div>
+    </div>
+    <div class="opt" data-m="x01">
+      <p class="lbl">Startpunkte</p>
+      <div class="seg" data-k="start"><button data-v="301">301</button><button data-v="501">501</button><button data-v="701">701</button></div>
+    </div>
+    <div class="opt" data-m="x01">
+      <p class="lbl">Einstieg</p>
+      <div class="seg" data-k="din"><button data-v="s">Single In</button><button data-v="d">Double In</button></div>
+    </div>
+    <div class="opt" data-m="x01">
+      <p class="lbl">Ausstieg</p>
+      <div class="seg" data-k="dout"><button data-v="s">Single Out</button><button data-v="d">Double Out</button><button data-v="m">Master Out</button></div>
+      <p class="hint" id="outHint"></p>
+    </div>
+    <div class="opt" data-m="x01">
+      <p class="lbl">Legs</p>
+      <div class="seg" data-k="bo"><button data-v="1">1 Leg</button><button data-v="3">Best of 3</button><button data-v="5">Best of 5</button><button data-v="7">Best of 7</button></div>
+    </div>
+    <div class="opt" data-m="cr">
+      <p class="lbl">Punkte</p>
+      <div class="seg" data-k="crPts"><button data-v="on">Mit Punkten</button><button data-v="off">Nur zumachen</button></div>
+    </div>
+    <div class="opt" data-m="atc">
+      <p class="lbl">Double und Triple</p>
+      <div class="seg" data-k="atcJump"><button data-v="off">Zählen 1 Feld</button><button data-v="on">Springen 2 / 3</button></div>
+    </div>
+    <div class="opt" data-m="atc">
+      <p class="lbl">Ende</p>
+      <div class="seg" data-k="atcBull"><button data-v="off">Bis 20</button><button data-v="on">Bis Bull</button></div>
+    </div>
+    <div class="opt" data-m="ki">
+      <p class="lbl">Leben</p>
+      <div class="seg" data-k="kiLives"><button data-v="3">3 Leben</button><button data-v="5">5 Leben</button></div>
+    </div>
+  </div>
+
+  <button id="bNew" class="big">Neues Spiel</button>
+  <div class="row">
+    <button data-open="mRules">Spielregeln</button>
+    <button data-open="mStats">Statistik &amp; Verlauf</button>
+    <button data-open="mSet">Einstellungen</button>
+    <button data-fs>Vollbild</button>
+  </div>
+</section>
+
+<style>
+#game{height:100dvh;min-height:600px;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:8px;padding:10px 12px 14px;max-width:1100px;margin:0 auto}
+.gbar{display:flex;align-items:center;gap:8px}
+.gbar button{min-width:48px;padding:0 12px;background:var(--p1);border:1px solid var(--ln)}
+.gbar svg{width:22px;height:22px;display:block}
+.meta{flex:1;text-align:center;font-size:14px;color:var(--mute);line-height:1.25}
+.meta b{color:var(--gold);font-family:var(--hd);font-size:17px;font-weight:500}
+#sb{max-height:34dvh;overflow:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pc{--pc:#888;background:var(--p1);border:2px solid var(--ln);border-radius:16px;padding:7px 11px;display:grid;gap:1px;opacity:.65;transition:border-color .25s,box-shadow .25s,opacity .25s}
+.pc.on{opacity:1;border-color:var(--pc);box-shadow:0 0 20px color-mix(in srgb,var(--pc) 45%,transparent)}
+.pc.dead{opacity:.3}
+.pt{display:flex;align-items:center;gap:7px}
+.pt i{width:11px;height:11px;border-radius:50%;background:var(--pc);box-shadow:0 0 8px var(--pc);flex:none}
+.pn{flex:1;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt svg{flex:none}
+.pv{font-family:var(--hd);font-size:34px;line-height:1.05;color:var(--ink)}
+.pc.on .pv{color:var(--gold)}
+.ps{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--p2);overflow:hidden}.bar b{display:block;height:100%;background:var(--pc)}
+.kb{font-family:var(--hd);font-size:12px;padding:0 7px;border-radius:999px;background:var(--gold);color:#17120a}
+.lives{letter-spacing:2px;color:var(--pc);font-size:14px}
+.ct{width:100%;border-collapse:collapse;font-size:15px;text-align:center}
+.ct th,.ct td{padding:3px 4px;border-bottom:1px solid var(--ln)}
+.ct th{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
+.ct th.on{color:var(--gold)}
+.ct td.t{font-family:var(--hd);color:var(--gold);font-size:17px}
+.ct tr.cl td{opacity:.35}
+.ct .mk{font-family:var(--hd);font-size:20px;line-height:1}
+.ct tr.pts td{font-family:var(--hd);font-size:20px;border-bottom:0}
+.visit{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;min-height:32px}
+.vd{display:flex;gap:5px}
+.vd span{min-width:46px;text-align:center;padding:3px 8px;border-radius:10px;background:var(--p1);border:1px solid var(--ln);font-family:var(--hd);font-size:17px}
+.vd span.e{color:#555}
+.vs{font-family:var(--hd);font-size:20px;color:var(--gold)}
+.co{padding:4px 14px;border-radius:999px;border:2px solid var(--gold);color:var(--gold);font-weight:700;font-size:15px;box-shadow:0 0 16px rgba(255,197,61,.25)}
+.co.no{border-color:var(--ln);color:var(--mute);box-shadow:none;font-weight:600}
+.arena{display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;align-items:center;min-height:0;gap:6px}
+.ztop{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.zbar{display:flex;gap:6px}
+.zbar button{width:46px;min-height:42px;padding:0;background:rgba(22,22,26,.85);border:1px solid var(--ln);font-family:var(--hd);font-size:24px;line-height:1}
+.zbar button svg{width:20px;height:20px;display:block;margin:auto}
+.zhint{font-size:13px;color:var(--mute);line-height:1.3}
+#bd{height:100%;max-width:100%;aspect-ratio:1;min-height:200px;display:block;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:50%}
+#bd.zoomed{border-radius:18px;outline:2px solid var(--ln)}
+#bd [data-n]{cursor:pointer}
+#bd .ring{stroke:#c9c9c9;stroke-width:.35}
+#bd .w.dim{opacity:.25}
+#bd .w.tgt .ring,#bd .tgt{stroke:var(--gold);stroke-width:1.4;animation:tg 1s ease-in-out infinite alternate}
+@keyframes tg{to{stroke-width:2.4}}
+#bd .flash .ring{animation:fl .45s ease-out}
+@keyframes fl{0%{fill:#fff}}
+#bd text{font-family:var(--hd);pointer-events:none}
+.status{text-align:center;min-height:22px;font-size:15px;color:var(--mute);line-height:1.3}
+.status b{color:var(--ink)}
+.ctrls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.ctrls button{min-height:58px;font-size:16px;line-height:1.15;background:var(--p1);border:1px solid var(--ln)}
+.ctrls .miss{background:#2a2a31;font-family:var(--hd);font-size:22px;border-color:#444}
+@media (orientation:landscape) and (min-width:760px){
+  #game{grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1.2fr) minmax(280px,1fr);column-gap:22px}
+  .gbar{grid-column:1/-1}
+  .arena{grid-row:2/6;grid-column:1}
+  #sb{grid-column:2;grid-row:2;max-height:none}
+  .visit{grid-column:2;grid-row:3;align-content:start}
+  .status{grid-column:2;grid-row:4;text-align:start}
+  .ctrls{grid-column:2;grid-row:5;grid-template-columns:1fr}
+}
+</style>
+<section id="game" class="hide">
+  <div class="gbar">
+    <button id="gMenu" aria-label="Hauptmenü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="meta" id="meta"></div>
+    <button id="gSnd" aria-label="Ton an/aus"></button>
+    <button data-fs aria-label="Vollbild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div id="sb"></div>
+  <div class="visit" id="visit"></div>
+  <div class="arena"><div class="ztop"><div class="zhint" id="zhint">Mit zwei Fingern zoomen</div><div class="zbar"><button id="zIn" aria-label="Hineinzoomen">+</button><button id="zOut" aria-label="Herauszoomen">−</button><button id="zRst" aria-label="Ganze Scheibe zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg></button></div></div><svg id="bd" viewBox="-128 -128 256 256" aria-label="Dartscheibe – tippe, wo dein Pfeil steckt"></svg></div>
+  <div class="status" id="status"></div>
+  <div class="ctrls">
+    <button id="bMiss" class="miss">Fehlwurf</button>
+    <button id="bUndo">Rück&shy;gängig</button>
+    <button id="bEnd">Aufnahme beenden</button>
+  </div>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .2s}
+.sheet{background:var(--p1);border:1px solid var(--ln);border-radius:22px;width:min(100%,560px);max-height:88dvh;overflow:auto;padding:20px;display:grid;gap:14px;animation:up .25s ease-out}
+.sheet h2{font-size:30px}
+.sheet h3{font-size:20px;color:var(--gold);margin-top:4px}
+.sheet p,.sheet li{margin:0;color:#d6d6dd}
+.sheet ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.x{background:var(--p2);width:100%}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(24px);opacity:0}}
+#mWin{align-items:flex-end;background:linear-gradient(transparent 25%,rgba(0,0,0,.8));backdrop-filter:none}
+#mWin .sheet{text-align:center;border:2px solid var(--gold);box-shadow:0 0 40px rgba(255,197,61,.3)}
+#wT{font-size:clamp(28px,8vw,42px)}
+.rank{display:grid;gap:6px;text-align:start}
+.rank div{display:flex;align-items:center;gap:10px;background:var(--p2);border-radius:12px;padding:8px 12px}
+.rank b{font-family:var(--hd);font-size:20px;width:24px}
+.rank span{flex:1;display:grid;line-height:1.25}
+.rank u{text-decoration:none;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank em{font-style:normal;font-size:13px;color:var(--mute)}
+.rank strong{font-family:var(--hd);font-size:24px;color:var(--gold)}
+.wbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wbtns .big{grid-column:1/-1}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--p2);border-radius:14px;padding:6px 6px 6px 14px}
+.tg button{min-width:76px;background:#33333c}
+.tg button[aria-pressed=true]{background:var(--gold);color:#17120a}
+.scroll{overflow-x:auto}
+table.st{width:100%;border-collapse:collapse;font-size:15px}
+.st th,.st td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}
+.st th:first-child,.st td:first-child{text-align:left;white-space:normal}
+.st th{color:var(--mute);font-weight:600;font-size:13px}
+.hl{display:grid;gap:8px}
+.hi{background:var(--p2);border-radius:14px;padding:10px 12px;display:grid;gap:2px}
+.hi .s{font-family:var(--hd);font-size:18px}
+.hi .m{font-size:13px;color:var(--mute)}
+.danger{background:#3a1418;color:#ffb3b8}
+.empty{color:var(--mute);text-align:center;padding:10px}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:40;background:#1d1d23;border:2px solid var(--tc,var(--gold));box-shadow:0 0 22px color-mix(in srgb,var(--tc,var(--gold)) 50%,transparent);border-radius:999px;padding:10px 20px;font-weight:700;transition:transform .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+</style>
+
+<div class="modal hide" id="mRules"><div class="sheet">
+  <h2>Spielregeln</h2>
+  <p>Ihr werft auf eine echte Scheibe und tippt jeden Pfeil auf der Scheibe in der App an – genau dort, wo er steckt (zum Zoomen zwei Finger auseinanderziehen oder + drücken). Pfeile neben der Scheibe: „Fehlwurf“. Jeder hat drei Pfeile pro Aufnahme.</p>
+  <h3>301 / 501 / 701</h3>
+  <ul>
+    <li>Alle starten mit derselben Punktzahl; jeder Treffer wird abgezogen. Wer genau auf 0 kommt, gewinnt das Leg.</li>
+    <li><b>Single In:</b> jeder Treffer zählt sofort. <b>Double In:</b> Punkte zählen erst ab dem ersten Double (inklusive).</li>
+    <li><b>Single Out:</b> beliebiger letzter Pfeil. <b>Double Out:</b> der letzte Pfeil muss ein Double sein (Bullseye zählt als Double). <b>Master Out:</b> Double oder Triple.</li>
+    <li><b>Überworfen:</b> unter 0, bei Double/Master Out auch auf genau 1 oder auf 0 ohne passendes Double/Triple – die ganze Aufnahme zählt nicht, der Nächste ist dran.</li>
+    <li><b>Checkout-Vorschläge:</b> Ab 170 Rest (Single Out ab 180) zeigt und sagt die App, wie man mit den verbleibenden Pfeilen ausmachen kann – oder wie man sich ein gutes Double stellt.</li>
+    <li>Ø = Durchschnitt pro Aufnahme (3 Pfeile). Best of 3/5/7: wer zuerst 2/3/4 Legs gewinnt.</li>
+  </ul>
+  <h3>Cricket</h3>
+  <ul>
+    <li>Gespielt werden nur 15 bis 20 und Bull. Single = 1 Treffer, Double = 2, Triple = 3; Single Bull 1, Bullseye 2.</li>
+    <li>Mit 3 Treffern ist eine Zahl „zu“ (/ → ✕ → Ⓧ). Weitere Treffer auf eine eigene volle Zahl bringen Punkte, solange ein Gegner sie noch nicht zu hat.</li>
+    <li>Gewonnen hat, wer alle Zahlen zu hat und mindestens so viele Punkte wie jeder Gegner (bei „Nur zumachen“: wer zuerst alles zu hat).</li>
+  </ul>
+  <h3>Rund um die Uhr</h3>
+  <ul>
+    <li>Der Reihe nach 1, 2, 3 … bis 20 treffen (wahlweise danach noch Bull). Wer zuerst durch ist, gewinnt.</li>
+    <li>Bei „Springen“ zählt ein Double zwei Felder weiter, ein Triple drei.</li>
+  </ul>
+  <h3>Killer</h3>
+  <ul>
+    <li>Jeder bekommt eine eigene Zahl (zufällig, auf der Scheibe in seiner Farbe). Es zählen nur Doubles.</li>
+    <li>Erst wer das Double seiner eigenen Zahl trifft, wird <b>Killer</b>. Ein Killer nimmt mit dem Double einer fremden Zahl diesem Spieler ein Leben.</li>
+    <li>Wer keine Leben mehr hat, scheidet aus. Der Letzte gewinnt.</li>
+  </ul>
+  <h3>Bedienung</h3>
+  <ul>
+    <li>„Rückgängig“ nimmt den letzten Pfeil zurück – auch über den Spielerwechsel hinweg.</li>
+    <li>„Aufnahme beenden“ gibt die restlichen Pfeile ab.</li>
+    <li>Sprachansage und Spielerprofile gelten für alle Darts-Spiele.</li>
+  </ul>
+  <button class="x" data-close>Schließen</button>
+</div></div>
+
+<div class="modal hide" id="mSet"><div class="sheet">
+  <h2>Einstellungen</h2>
+  <div class="tg"><span>Sprachansage</span><button id="voiceT"></button></div>
+  <div class="tg"><span>Soundeffekte</span><button data-t="sound"></button></div>
+  <div class="tg"><span>Vibration bei Treffern</span><button data-t="vib"></button></div>
+  <div class="tg"><span>Bildschirm wach halten</span><button data-t="wake"></button></div>
+  <button class="x" data-fs>Vollbild umschalten</button>
+  <p class="hint">Als App installieren: im Browser-Menü „Zum Startbildschirm hinzufügen“ bzw. „App installieren“ wählen.</p>
+  <button class="danger" id="bWipe">Klassiker-Daten löschen</button>
+  <button class="x" data-close>Fertig</button>
+</div></div>
+
+<div class="modal hide" id="mStats"><div class="sheet">
+  <h2>Statistik</h2>
+  <div class="scroll" id="stTab"></div>
+  <p class="hint">Ø = Punkte pro Aufnahme (3 Pfeile) bei 301/501/701, MPR = Treffer pro Aufnahme bei Cricket. Gezählt werden beendete Spiele.</p>
+  <h2 style="margin-top:6px">Spielhistorie</h2>
+  <div class="hl" id="hList"></div>
+  <button class="danger" id="bClr">Statistik &amp; Verlauf zurücksetzen</button>
+  <button class="x" data-close>Schließen</button>
+</div></div>
+
+<div class="modal hide" id="mWin"><div class="sheet">
+  <h2 id="wT"></h2>
+  <p id="wM" class="hint" style="margin:0"></p>
+  <div class="rank" id="wR"></div>
+  <div class="wbtns">
+    <button class="big" id="wNext">Revanche</button>
+    <button id="wUndo">Wurf zurück</button>
+    <button id="wMenu">Hauptmenü</button>
+  </div>
+</div></div>
+
+<div id="toast"></div>
+<canvas id="fx" class="hide"></canvas>
+
+<script src="../shared/common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const COL=['#ff3d4a','#3a8dff','#2fd673','#b46cff','#ff8a1f','#22d3ee','#ff5fb0','#e5e7eb'];
+const MODES={x01:'301/501',cr:'Cricket',atc:'Rund um die Uhr',ki:'Killer'};
+const LIM={x01:[1,8],cr:[2,4],atc:[1,8],ki:[2,8]};
+const OUTN={s:'Single Out',d:'Double Out',m:'Master Out'};
+const CT=[20,19,18,17,16,15,25];
+const ld=(k,d)=>{try{const v=localStorage.getItem('dkl_'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem('dkl_'+k,JSON.stringify(v))}catch(e){}};
+const rm=k=>{try{localStorage.removeItem('dkl_'+k)}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(t,f)=>{try{DC.say(t,f)}catch(e){}};
+const DART=(c,used)=>`<svg viewBox="0 0 32 32" width="14" height="14" style="opacity:${used?.15:1}"><g transform="rotate(45 16 16)"><path d="M16 2l2 6h-4z" fill="#ddd"/><rect x="14.6" y="8" width="2.8" height="11" rx="1.2" fill="${c}"/><rect x="15.4" y="19" width="1.2" height="5" fill="#bbb"/><path d="M16 22l-5 8h10z" fill="${c}" opacity=".85"/></g></svg>`;
+const SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+const SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+
+let set=Object.assign({sound:true,vib:true,wake:false},ld('set',{}));
+let cfg=Object.assign({mode:'x01',names:['',''],start:501,din:'s',dout:'d',bo:1,crPts:'on',atcJump:'off',atcBull:'off',kiLives:3},ld('cfg',{}));
+let S=ld('game',null), U=ld('undo',[]);
+
+/* ---------- Audio / Haptik ---------- */
+let ac=null;
+function actx(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+function tone(f,d,type,at,vol){const a=actx();if(!a)return;const t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+const SND={
+  hit(){tone(880,.08,'square',0,.09);tone(1320,.12,'square',.06,.08)},
+  miss(){tone(170,.18,'sawtooth',0,.1)},
+  bust(){tone(300,.15,'sawtooth',0,.12);tone(200,.25,'sawtooth',.12,.12)},
+  sw(){tone(523,.12,'triangle',0,.16);tone(392,.18,'triangle',.11,.16)},
+  big(){[660,880,1100,1320].forEach((f,k)=>tone(f,.14,'square',k*.07,.09))},
+  win(){[523,659,784,1047,1319,1568].forEach((f,k)=>tone(f,.3,'triangle',.15+k*.1,.18))}
+};
+function snd(n){if(set.sound)try{SND[n]()}catch(e){}}
+function vib(ms){if(set.vib)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+/* ---------- Toast / Konfetti ---------- */
+let tt;
+function toast(m,p){const t=$('#toast');t.textContent=m;t.style.setProperty('--tc',p>=0?COL[p]:'#ffc53d');t.className='show';clearTimeout(tt);tt=setTimeout(()=>t.className='',1700)}
+const cv=$('#fx'),cx=cv.getContext('2d');let raf=0;
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const dp=devicePixelRatio||1,W=cv.width=innerWidth*dp,H=cv.height=innerHeight*dp;cv.classList.remove('hide');
+  const cols=COL.concat(['#ffc53d']);
+  const P=Array.from({length:200},()=>({x:Math.random()*W,y:-Math.random()*H*.7,vx:(Math.random()-.5)*5*dp,vy:(2+Math.random()*4)*dp,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,s:(6+Math.random()*8)*dp,c:cols[Math.random()*cols.length|0]}));
+  const t0=performance.now();cancelAnimationFrame(raf);
+  const step=t=>{cx.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.05*dp;p.vx*=.995;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+    if(t-t0<5000)raf=requestAnimationFrame(step);else stopFx()};
+  raf=requestAnimationFrame(step);
+}
+function stopFx(){cancelAnimationFrame(raf);cx.clearRect(0,0,cv.width,cv.height);cv.classList.add('hide')}
+
+/* ---------- Vollbild / Wach halten ---------- */
+function fs(){const d=document;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const e=d.documentElement,r=e.requestFullscreen||e.webkitRequestFullscreen;if(!r){toast('Vollbild wird hier nicht unterstützt');return}const p=r.call(e);if(p&&p.catch)p.catch(()=>toast('Vollbild hier nicht erlaubt'))}}catch(e){toast('Vollbild hier nicht erlaubt')}}
+let wl=null;
+async function wake(on){try{if(on&&set.wake&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if((!on||!set.wake)&&wl){await wl.release();wl=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#game').classList.contains('hide'))wake(true)});
+
+/* ---------- Scheibe ---------- */
+const K=97/170,R={be:6.35*K,sb:15.9*K,si:[15.9*K,99*K],t:[99*K,107*K],so:[107*K,162*K],d:[162*K,170*K],lbl:108};
+const pt=(r,deg)=>{const a=deg*Math.PI/180;return [(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)]};
+function sector(r1,r2,a1,a2){const [x1,y1]=pt(r2,a1),[x2,y2]=pt(r2,a2),[x3,y3]=pt(r1,a2),[x4,y4]=pt(r1,a1);return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`}
+const FREE=[['#141414','#d0313d','#141414','#d0313d'],['#e8dcc0','#1f8a4c','#e8dcc0','#1f8a4c']];
+function boardSvg(interactive){
+  let h=`<circle r="127" fill="#101013"/><circle r="113" fill="#050505"/>`;
+  ORDER.forEach((n,i)=>{const a1=i*18-9,a2=i*18+9;
+    h+=`<g class="w" id="${interactive?'w':'lw'}${n}">`+[['s',R.si],['t',R.t],['s',R.so],['d',R.d]].map(([m,r],k)=>`<path class="ring" ${interactive?`data-n="${n}" data-m="${m}"`:''} data-k="${k}" fill="${FREE[i%2][k]}" d="${sector(r[0],r[1],a1,a2)}"/>`).join('')+`</g>`;
+    if(interactive){const [lx,ly]=pt(R.lbl,i*18);h+=`<text id="l${n}" x="${lx}" y="${ly}" dy="4.5" text-anchor="middle" font-size="13" fill="#fff">${n}</text>`}
+  });
+  h+=interactive?`<circle class="ring" id="bSB" data-n="25" data-m="sb" r="${R.sb}" fill="#1f8a4c"/><circle class="ring" id="bBE" data-n="25" data-m="be" r="${R.be}" fill="#d0313d"/>`:`<circle r="${R.sb}" fill="#1f8a4c"/><circle r="${R.be}" fill="#d0313d"/>`;
+  return h;
+}
+$('#logoB').innerHTML=boardSvg(false).replace('<circle r="127" fill="#101013"/><circle r="113" fill="#050505"/>','');
+$('#bd').innerHTML=boardSvg(true);
+
+/* ---------- Zoom & Verschieben ---------- */
+const bd=$('#bd'),Z={x:-128,y:-128,w:256,block:false,ptr:new Map(),pinch:null,pan:null};
+function setVB(){Z.w=Math.min(256,Math.max(48,Z.w));Z.x=Math.min(128-Z.w,Math.max(-128,Z.x));Z.y=Math.min(128-Z.w,Math.max(-128,Z.y));bd.setAttribute('viewBox',`${Z.x} ${Z.y} ${Z.w} ${Z.w}`);bd.classList.toggle('zoomed',Z.w<255);$('#zhint').textContent=Z.w<255?'Mit einem Finger verschieben':'Mit zwei Fingern zoomen'}
+function toSvg(cx,cy){const r=bd.getBoundingClientRect();return[Z.x+(cx-r.left)/r.width*Z.w,Z.y+(cy-r.top)/r.height*Z.w]}
+function zoomAt(f,sx,sy){const nw=Math.min(256,Math.max(48,Z.w/f));Z.x=sx-(sx-Z.x)*nw/Z.w;Z.y=sy-(sy-Z.y)*nw/Z.w;Z.w=nw;setVB()}
+bd.addEventListener('pointerdown',e=>{Z.ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(Z.ptr.size===2){const [a,b]=[...Z.ptr.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];Z.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),w:Z.w,anchor:toSvg(m[0],m[1])};Z.pan=null;Z.block=true}
+  else if(Z.ptr.size===1){Z.pan={sx:e.clientX,sy:e.clientY,x:Z.x,y:Z.y,moved:false};Z.block=false}});
+bd.addEventListener('pointermove',e=>{if(!Z.ptr.has(e.pointerId))return;Z.ptr.set(e.pointerId,[e.clientX,e.clientY]);const r=bd.getBoundingClientRect();
+  if(Z.pinch&&Z.ptr.size>=2){const [a,b]=[...Z.ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];Z.w=Math.min(256,Math.max(48,Z.pinch.w*Z.pinch.d/Math.max(d,1)));Z.x=Z.pinch.anchor[0]-(m[0]-r.left)/r.width*Z.w;Z.y=Z.pinch.anchor[1]-(m[1]-r.top)/r.height*Z.w;setVB()}
+  else if(Z.pan&&Z.w<255){const dx=e.clientX-Z.pan.sx,dy=e.clientY-Z.pan.sy;if(!Z.pan.moved&&Math.hypot(dx,dy)>10){Z.pan.moved=true;Z.block=true}if(Z.pan.moved){Z.x=Z.pan.x-dx/r.width*Z.w;Z.y=Z.pan.y-dy/r.height*Z.w;setVB()}}});
+function pend(e){Z.ptr.delete(e.pointerId);if(Z.ptr.size<2)Z.pinch=null;if(Z.ptr.size===0){Z.pan=null;if(Z.block)setTimeout(()=>{Z.block=false},60)}}
+['pointerup','pointercancel','pointerleave'].forEach(t=>bd.addEventListener(t,pend));
+bd.addEventListener('wheel',e=>{e.preventDefault();const [sx,sy]=toSvg(e.clientX,e.clientY);zoomAt(e.deltaY<0?1.2:1/1.2,sx,sy)},{passive:false});
+
+/* ---------- Checkout-Rechner ---------- */
+const DL=(()=>{const a=[];for(let n=20;n>=1;n--)a.push({l:'T'+n,v:3*n,d:0,t:1});for(let n=20;n>=1;n--)a.push({l:String(n),v:n,d:0,t:0});a.push({l:'25',v:25,d:0,t:0});a.push({l:'Bull',v:50,d:1,t:0});for(let n=20;n>=1;n--)a.push({l:'D'+n,v:2*n,d:1,t:0});a.forEach((x,i)=>x.i=i);return a})();
+const DPREF=[20,16,18,12,10,8,'B',14,6,4,2,19,17,15,13,11,9,7,5,3,1];
+function finPref(x,out){if(out==='s')return x.i;if(x.l==='Bull')return DPREF.indexOf('B');if(x.d)return DPREF.indexOf(+x.l.slice(1));if(out==='m'&&x.t)return 21+(20-+x.l.slice(1));return -1}
+const SCOST=x=>x.l==='Bull'?10:x.l==='25'?8:x.d?9:x.t?(+x.l.slice(1)>=19?2:+x.l.slice(1)>=17?3:4+(20-+x.l.slice(1))*.3):1;
+const COC={};
+function checkout(rem,n,out){const key=rem+'|'+n+'|'+out;if(key in COC)return COC[key];let best=null;
+  const fins=DL.filter(x=>finPref(x,out)>=0);
+  for(let k=1;k<=n&&!best;k++){
+    const rec=(left,depth,path,cost)=>{
+      if(depth===k-1){for(const f of fins)if(f.v===left){const c=finPref(f,out)*2+cost;if(!best||c<best.c)best={c,p:[...path,f.l]}}return}
+      for(const x of DL)if(x.v<left)rec(left-x.v,depth+1,[...path,x.l],cost+SCOST(x));
+    };
+    rec(rem,0,[],0);
+  }
+  return COC[key]=best?best.p:null}
+const outMax=o=>o==='d'?170:180;
+function advice(rem,n,out){
+  if(rem>outMax(out)||rem<=0)return null;
+  const co=checkout(rem,n,out);if(co)return{t:'co',p:co};
+  if(!checkout(rem,3,out))return{t:'none'};
+  const LEAVE=out==='s'?[60,40,57,54,50,32]:[40,32,36,24,20,16,50,8,4,2];
+  for(const L of LEAVE){const need=rem-L;const x=DL.find(x=>x.v===need&&!x.d);if(x)return{t:'setup',p:[x.l],left:L}}
+  return{t:'next',p:checkout(rem,3,out)};
+}
+const speakDart=l=>l.replace(/^T(\d+)/,'Triple $1').replace(/^D(\d+)/,'Double $1').replace('Bull','Bullseye');
+
+/* ---------- Spiellogik ---------- */
+const NP=()=>S.names.length;
+const lab=n=>n===25?'Bull':String(n);
+function dLabel(n,m){if(!n)return '–';if(n===25)return m==='be'?'Bull':'25';return ({s:'',d:'D',t:'T'})[m]+n}
+function dVal(n,m){if(!n)return 0;if(n===25)return m==='be'?50:25;return n*({s:1,d:2,t:3})[m]}
+const SEQ=()=>{const a=Array.from({length:20},(_,i)=>i+1);if(S.o.atcBull==='on')a.push(25);return a};
+
+function newGame(names,first){
+  const np=names.length,o={start:+cfg.start,din:cfg.din,dout:cfg.dout,bo:+cfg.bo,crPts:cfg.crPts,atcJump:cfg.atcJump,atcBull:cfg.atcBull,kiLives:+cfg.kiLives};
+  S={id:Date.now(),mode:cfg.mode,o,names,first,cur:first,round:1,visit:[],over:null,done:false,committed:false,msg:'',
+     st:{d:Array(np).fill(0),p:Array(np).fill(0),c180:Array(np).fill(0),hi:Array(np).fill(0),co:Array(np).fill(0),marks:Array(np).fill(0),k:Array(np).fill(0)}};
+  if(S.mode==='x01'){S.legs=Array(np).fill(0);S.legNo=0;newLeg(true)}
+  if(S.mode==='cr'){S.mk=names.map(()=>Array(7).fill(0));S.pts=Array(np).fill(0)}
+  if(S.mode==='atc'){S.t=Array(np).fill(0)}
+  if(S.mode==='ki'){const nums=shuffle(Array.from({length:20},(_,i)=>i+1));S.num=names.map((_,i)=>nums[i]);S.lives=Array(np).fill(o.kiLives);S.kil=Array(np).fill(false);S.dead=Array(np).fill(false)}
+  startVisit();U=[];
+}
+function newLeg(first){S.legNo++;S.rem=S.names.map(()=>S.o.start);S.inn=S.names.map(()=>S.o.din==='s');S.cur=(S.first+S.legNo-1)%NP();S.round=1;S.vc=0;S.visit=[];S.over=null;if(!first)startVisit()}
+function startVisit(){S.visit=[];S.vPts=0;S.bust=false;S.endV=false;if(S.mode==='x01'){S.vStart=S.rem[S.cur];S.vIn=S.inn[S.cur]}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function snap(){U.push(JSON.stringify(S));if(U.length>120)U.shift()}
+function persist(){sv('game',S);sv('undo',U)}
+
+function tapBoard(n,m){
+  if(!S||S.over)return;snap();
+  const d={n,m,v:dVal(n,m),dbl:m==='d'||m==='be',tpl:m==='t',l:dLabel(n,m)};
+  S.visit.push(d.l);S.st.d[S.cur]++;S.msg='';S.msgP=S.cur;
+  ({x01:x01Dart,cr:crDart,atc:atcDart,ki:kiDart})[S.mode](d);
+  vib(d.n?25:12);post(n);
+}
+function miss(){if(!S||S.over)return;snap();S.visit.push('–');S.st.d[S.cur]++;S.msg='Fehlwurf';S.msgP=S.cur;snd('miss');
+  post(0)}
+function post(fl){
+  if(!S.over&&(S.visit.length>=3||S.endV))endVisit();
+  persist();render(fl);
+}
+function endVisit(){
+  const p=S.cur;let spk='';
+  if(S.mode==='x01'){
+    if(S.bust){spk='Überworfen';snd('bust')}
+    else{if(S.vPts===180){S.st.c180[p]++;spk='Einhundertachtzig!';snd('big')}else spk=S.vPts===0?'Keine Punkte':String(S.vPts)}
+  }
+  nextPlayer();
+  const q=S.cur,nm=S.names[q];
+  if(S.mode==='x01'){const a=S.inn[q]&&S.rem[q]<=outMax(S.o.dout)&&checkout(S.rem[q],3,S.o.dout);spk+=(spk.endsWith('!')?' ':'. ')+nm+(a?`, du brauchst ${S.rem[q]}`:'');}
+  else if(S.mode==='atc')spk=`${nm}, Ziel ${lab(SEQ()[S.t[q]])}`;
+  else if(S.mode==='ki')spk=`${nm}`+(S.kil[q]?', Killer':`, Double ${S.num[q]}`);
+  else spk=nm;
+  say(spk,true);
+  setTimeout(()=>{if(S&&!S.over){toast(`${nm} ist dran`,q);snd('sw')}},200);
+}
+function nextPlayer(){
+  const np=NP();let c=S.cur;
+  for(let i=0;i<np;i++){c=(c+1)%np;if(!(S.mode==='ki'&&S.dead[c]))break}
+  S.vc=(S.vc||0)+1;const act=S.mode==='ki'?S.dead.filter(x=>!x).length:np;
+  if(S.vc>=act){S.vc=0;S.round++}
+  S.cur=c;startVisit();
+}
+function finish(w,leg){
+  S.over={w,leg:!!leg};if(!leg){S.done=true}
+  const nm=S.names[w[0]];
+  if(leg)say(`Game shot! ${nm} gewinnt Leg ${S.legNo}`,true);else say(`${nm} gewinnt${S.mode==='x01'&&S.o.bo>1?' das Match':''}!`,true);
+  setTimeout(()=>{snd('win');confetti();vib([60,40,120])},200);
+}
+
+/* 301/501 */
+function x01Dart(d){
+  const p=S.cur,out=S.o.dout;
+  if(!d.n){S.msg='Fehlwurf';snd('miss');return}
+  if(!S.inn[p]){if(S.o.din==='d'&&!d.dbl){S.msg=`${d.l} – noch nicht eröffnet (Double In)`;snd('miss');return}S.inn[p]=true}
+  const nr=S.rem[p]-d.v;
+  const bust=nr<0||(nr===1&&out!=='s')||(nr===0&&out==='d'&&!d.dbl)||(nr===0&&out==='m'&&!(d.dbl||d.tpl));
+  if(bust){S.st.p[p]-=S.vPts;S.rem[p]=S.vStart;S.inn[p]=S.vIn;S.bust=true;S.endV=true;S.msg=`${d.l} – überworfen! Rest bleibt ${S.vStart}`;return}
+  S.rem[p]=nr;S.vPts+=d.v;S.st.p[p]+=d.v;snd('hit');
+  S.msg=`${d.l} = ${d.v} · Rest ${nr}`;
+  if(nr===0){S.st.co[p]++;S.st.hi[p]=Math.max(S.st.hi[p],S.vStart);S.legs[p]++;S.msg=`Checkout ${S.vStart}!`;
+    if(S.legs[p]>=Math.ceil(S.o.bo/2))finish([p],false);else finish([p],true)}
+}
+/* Cricket */
+function crDart(d){
+  const p=S.cur,ti=CT.indexOf(d.n);
+  if(!d.n){S.msg='Fehlwurf';snd('miss');return}
+  if(ti<0){S.msg=`${d.l} – zählt bei Cricket nicht`;snd('miss');return}
+  const hits=d.n===25?(d.m==='be'?2:1):({s:1,d:2,t:3})[d.m];let pts=0,mk=0,closed=false;
+  for(let h=0;h<hits;h++){
+    if(S.mk[p][ti]<3){S.mk[p][ti]++;mk++;if(S.mk[p][ti]===3)closed=true}
+    else if(S.o.crPts==='on'&&S.names.some((_,q)=>q!==p&&S.mk[q][ti]<3)){pts+=d.n;mk++}
+  }
+  S.pts[p]+=pts;S.st.marks[p]+=mk;snd(mk?'hit':'miss');
+  S.msg=`${d.l}: `+(mk?(closed?`${lab(d.n)} ist zu`:`${mk} Treffer auf ${lab(d.n)}`)+(pts?` · +${pts} Punkte`:''):`${lab(d.n)} ist schon überall zu`);
+  if(closed)say(`${lab(d.n)} zu`,true);
+  const all=S.mk[p].every(x=>x>=3);
+  if(all&&(S.o.crPts==='off'||S.names.every((_,q)=>q===p||S.pts[p]>=S.pts[q])))finish([p],false);
+}
+/* Rund um die Uhr */
+function atcDart(d){
+  const p=S.cur,seq=SEQ(),tg=seq[S.t[p]];
+  if(d.n&&d.n===tg){
+    let step=(S.o.atcJump==='on'&&tg!==25)?({s:1,d:2,t:3})[d.m]:1;let nt=S.t[p]+step;
+    if(S.o.atcBull==='on'&&tg!==25)nt=Math.min(nt,20);
+    S.t[p]=Math.min(seq.length,nt);snd('hit');
+    if(S.t[p]>=seq.length){S.msg=`${d.l} – geschafft!`;finish([p],false);return}
+    S.msg=`${d.l} – Treffer! Nächstes Ziel: ${lab(seq[S.t[p]])}`;
+  }else{S.msg=`${d.n?d.l:'Fehlwurf'} – Ziel ist ${lab(tg)}`;snd('miss')}
+}
+/* Killer */
+function kiDart(d){
+  const p=S.cur;
+  if(!d.n){S.msg='Fehlwurf';snd('miss');return}
+  if(d.n===25||d.m!=='d'){S.msg=`${d.l} – bei Killer zählen nur Doubles`;snd('miss');return}
+  const q=S.num.indexOf(d.n);
+  if(q===p){if(!S.kil[p]){S.kil[p]=true;S.msg=`D${d.n} – ${S.names[p]} ist jetzt Killer!`;say(`${S.names[p]} ist Killer`,true);snd('big')}else{S.msg='Eigenes Double – keine Wirkung';snd('miss')}return}
+  if(q<0||S.dead[q]){S.msg=`D${d.n} gehört niemandem`;snd('miss');return}
+  if(!S.kil[p]){S.msg=`D${d.n} – erst eigenes Double ${S.num[p]} treffen`;snd('miss');return}
+  S.lives[q]--;S.st.k[p]++;snd('hit');
+  if(S.lives[q]<=0){S.dead[q]=true;S.msg=`D${d.n} – ${S.names[q]} ist raus!`;say(`${S.names[q]} ist raus`,true)}
+  else{S.msg=`D${d.n} – ${S.names[q]} verliert ein Leben (noch ${S.lives[q]})`;say(`${S.names[q]} noch ${S.lives[q]}`,true)}
+  const alive=S.names.map((_,i)=>i).filter(i=>!S.dead[i]);
+  if(alive.length===1)finish(alive,false);
+}
+
+function endTurn(){if(!S||S.over)return;snap();S.msg='Aufnahme beendet';S.msgP=S.cur;endVisit();persist();render(0)}
+function undo(){
+  if(!U.length){toast('Nichts zum Rückgängigmachen');return}
+  if(S&&S.committed){toast('Spiel ist bereits gewertet');return}
+  S=JSON.parse(U.pop());stopFx();persist();render(0);toast('Letzter Pfeil zurückgenommen');
+}
+function commit(){
+  if(!S||S.committed||!S.done)return;S.committed=true;
+  const st=ld('stats',{});
+  S.names.forEach((n,i)=>{const k=n.toLowerCase();const r=st[k]||{name:n};r.name=n;const b=r[S.mode]||{g:0,w:0};b.g++;if(S.over.w.includes(i))b.w++;
+    if(S.mode==='x01'){b.legs=(b.legs||0)+S.legs[i];b.d=(b.d||0)+S.st.d[i];b.p=(b.p||0)+S.st.p[i];b.c180=(b.c180||0)+S.st.c180[i];b.hi=Math.max(b.hi||0,S.st.hi[i])}
+    if(S.mode==='cr'){b.d=(b.d||0)+S.st.d[i];b.marks=(b.marks||0)+S.st.marks[i]}
+    if(S.mode==='atc'&&S.over.w.includes(i))b.best=Math.min(b.best||999,S.st.d[i]);
+    if(S.mode==='ki')b.k=(b.k||0)+S.st.k[i];
+    r[S.mode]=b;st[k]=r});
+  sv('stats',st);
+  const h=ld('hist',[]);h.unshift({t:Date.now(),mode:S.mode,n:S.names,w:S.over.w,o:S.o,sum:summary()});sv('hist',h.slice(0,60));
+}
+const avg=(p,d)=>d?(p/d*3).toFixed(1):'–';
+function summary(){
+  if(S.mode==='x01')return S.names.map((n,i)=>`${n} ${S.legs[i]} Legs, Ø ${avg(S.st.p[i],S.st.d[i])}`).join(' · ');
+  if(S.mode==='cr')return S.names.map((n,i)=>`${n} ${S.pts[i]} P.`).join(' · ');
+  if(S.mode==='atc')return S.names.map((n,i)=>`${n} bis ${lab(SEQ()[Math.min(S.t[i],SEQ().length-1)])}`).join(' · ')+` · Sieger nach ${S.st.d[S.over.w[0]]} Pfeilen`;
+  return S.names.map((n,i)=>`${n} ${S.lives[i]} Leben`).join(' · ');
+}
+
+/* ---------- Darstellung ---------- */
+function marksSym(m){return ['','/','✕','Ⓧ'][Math.min(3,m)]}
+function render(fl){
+  const np=NP(),over=S.over,p=S.cur,o=S.o;
+  let meta='';
+  if(S.mode==='x01')meta=`${o.start} · ${o.din==='d'?'Double In · ':''}${OUTN[o.dout]}${o.bo>1?` · Best of ${o.bo} · Leg ${S.legNo}`:''}`;
+  else meta=`${MODES[S.mode]} · Runde <b>${S.round}</b>`;
+  if(S.mode==='x01')meta+=`<br>Runde <b>${S.round}</b>`;
+  $('#meta').innerHTML=meta;
+  const card=(i,inner,extra='')=>`<div class="pc ${S.cur===i&&!over?'on':''} ${extra}" style="--pc:${COL[i]}"><div class="pt"><i></i><span class="pn">${esc(S.names[i])}</span>${S.cur===i&&!over?[0,1,2].map(k=>DART(COL[i],k<S.visit.length)).join(''):''}</div>${inner}</div>`;
+  let sb='';
+  if(S.mode==='x01')sb=`<div class="cards">${S.names.map((n,i)=>card(i,`<div class="pv">${S.rem[i]}</div><div class="ps"><span>Ø ${avg(S.st.p[i],S.st.d[i])}</span><span>${o.bo>1?'Legs '+S.legs[i]:(S.inn[i]?'':'nicht eröffnet')}</span></div>`)).join('')}</div>`;
+  if(S.mode==='atc'){const sq=SEQ();sb=`<div class="cards">${S.names.map((n,i)=>card(i,`<div class="pv">${S.t[i]>=sq.length?'✓':lab(sq[S.t[i]])}</div><div class="bar"><b style="width:${Math.round(S.t[i]/sq.length*100)}%"></b></div><div class="ps"><span>Ziel</span><span>${S.st.d[i]} Pfeile</span></div>`)).join('')}</div>`}
+  if(S.mode==='ki')sb=`<div class="cards">${S.names.map((n,i)=>card(i,`<div class="pt"><span class="pv" style="color:${COL[i]}">D${S.num[i]}</span>${S.kil[i]&&!S.dead[i]?'<span class="kb">KILLER</span>':''}</div><div class="ps"><span class="lives">${S.dead[i]?'raus':'●'.repeat(S.lives[i])+'<span style="opacity:.2">'+'●'.repeat(Math.max(0,o.kiLives-S.lives[i]))+'</span>'}</span></div>`,S.dead[i]?'dead':'')).join('')}</div>`;
+  if(S.mode==='cr'){
+    sb=`<table class="ct"><thead><tr><th></th>${S.names.map((n,i)=>`<th class="${S.cur===i&&!over?'on':''}" style="color:${S.cur===i&&!over?'':COL[i]}">${esc(n)}</th>`).join('')}</tr></thead><tbody>`+
+      CT.map((t,ti)=>`<tr class="${S.names.every((_,q)=>S.mk[q][ti]>=3)?'cl':''}"><td class="t">${lab(t)}</td>${S.names.map((_,q)=>`<td class="mk" style="color:${COL[q]}">${marksSym(S.mk[q][ti])}</td>`).join('')}</tr>`).join('')+
+      (o.crPts==='on'?`<tr class="pts"><td class="t">Pkt</td>${S.pts.map(x=>`<td>${x}</td>`).join('')}</tr>`:'')+`</tbody></table>`;
+  }
+  $('#sb').innerHTML=sb;
+  // Aufnahme + Checkout
+  let vis='';
+  if(!over){
+    vis=`<div class="vd">${[0,1,2].map(k=>`<span class="${S.visit[k]?'':'e'}">${S.visit[k]||'·'}</span>`).join('')}</div>`;
+    if(S.mode==='x01'){vis+=`<span class="vs">${S.vPts}</span>`;
+      if(S.inn[p]){const a=advice(S.rem[p],3-S.visit.length,o.dout);
+        if(a){if(a.t==='co')vis+=`<span class="co">Checkout: ${a.p.join(' · ')}</span>`;
+          else if(a.t==='setup')vis+=`<span class="co">Stellen: ${a.p[0]} → Rest ${a.left}</span>`;
+          else if(a.t==='next')vis+=`<span class="co no">Nächste Aufnahme: ${a.p.join(' · ')}</span>`;
+          else vis+=`<span class="co no">${S.rem[p]} ist mit 3 Pfeilen nicht ausmachbar</span>`;}
+      }else if(o.din==='d')vis+=`<span class="co no">Erst ein Double treffen</span>`;
+    }
+  }
+  $('#visit').innerHTML=vis;
+  // Scheibe
+  ORDER.forEach(n=>{const g=$('#w'+n);g.classList.remove('dim','tgt');g.classList.toggle('flash',n===fl);$('#l'+n).setAttribute('fill','#fff');
+    g.querySelectorAll('.ring').forEach((r,k)=>{const i=ORDER.indexOf(n);r.setAttribute('fill',FREE[i%2][k])})});
+  $('#bSB').classList.remove('tgt');$('#bBE').classList.remove('tgt');
+  if(S.mode==='cr')ORDER.forEach(n=>{if(!CT.includes(n))$('#w'+n).classList.add('dim')});
+  if(S.mode==='atc'&&!over){const tg=SEQ()[S.t[p]];if(tg===25){$('#bSB').classList.add('tgt')}else if(tg)$('#w'+tg).classList.add('tgt')}
+  if(S.mode==='ki')S.names.forEach((_,i)=>{if(S.dead[i])return;const n=S.num[i];$('#l'+n).setAttribute('fill',COL[i]);$('#w'+n+' [data-k="3"]').setAttribute('fill',COL[i])});
+  if(S.mode==='x01'&&!over&&S.inn[p]){const a=advice(S.rem[p],3-S.visit.length,o.dout);if(a&&a.p&&(a.t==='co'||a.t==='setup')){const f=a.p[0];if(f==='Bull'||f==='25')$('#bSB').classList.add('tgt');else $('#w'+f.replace(/^[TD]/,'')).classList.add('tgt')}}
+  const mp=S.msgP??p;$('#status').innerHTML=over?'':S.msg?`<b style="color:${COL[mp]}">${esc(S.names[mp])}</b>: ${esc(S.msg)}`+(mp!==p?` · jetzt <b style="color:${COL[p]}">${esc(S.names[p])}</b>`:''):`<b style="color:${COL[p]}">${esc(S.names[p])}</b> ist dran`;
+  $('#bMiss').disabled=$('#bEnd').disabled=!!over;$('#bUndo').disabled=!U.length;
+  $('#gSnd').innerHTML=set.sound?SND_ON:SND_OFF;
+  if(over){
+    const w=over.w;
+    $('#wT').innerHTML=`<span style="color:${COL[w[0]]}">${esc(S.names[w[0]])}</span> `+(over.leg?`gewinnt Leg ${S.legNo}!`:'gewinnt!');
+    let m='',rk=[];
+    if(S.mode==='x01'){m=(over.leg?`Checkout ${S.vStart} · Stand `:`Checkout ${S.vStart} · Endstand `)+S.legs.join(' : ');
+      rk=S.names.map((n,i)=>({i,main:S.legs[i],sub:`Ø ${avg(S.st.p[i],S.st.d[i])} · ${S.st.d[i]} Pfeile${S.st.c180[i]?` · ${S.st.c180[i]}× 180`:''}${S.st.hi[i]?` · höchstes Finish ${S.st.hi[i]}`:''}`})).sort((a,b)=>b.main-a.main)}
+    if(S.mode==='cr'){m=`${S.round} Runden`;rk=S.names.map((n,i)=>({i,main:S.pts[i],sub:`${S.mk[i].filter(x=>x>=3).length}/7 zu · MPR ${S.st.d[i]?(S.st.marks[i]/S.st.d[i]*3).toFixed(2):'–'}`})).sort((a,b)=>(w.includes(b.i)-w.includes(a.i))||b.main-a.main)}
+    if(S.mode==='atc'){const sq=SEQ();m=`Geschafft mit ${S.st.d[w[0]]} Pfeilen`;rk=S.names.map((n,i)=>({i,main:S.t[i]>=sq.length?'✓':lab(sq[S.t[i]]),sub:`${S.st.d[i]} Pfeile`,o:S.t[i]})).sort((a,b)=>b.o-a.o)}
+    if(S.mode==='ki'){m='Letzter Überlebender';rk=S.names.map((n,i)=>({i,main:S.lives[i],sub:`${S.st.k[i]} Leben genommen`})).sort((a,b)=>b.main-a.main)}
+    $('#wM').textContent=m;
+    $('#wR').innerHTML=rk.map((r,j)=>`<div><b>${j+1}.</b><span><u style="color:${COL[r.i]}">${esc(S.names[r.i])}</u><em>${r.sub}</em></span><strong>${r.main}</strong></div>`).join('');
+    $('#wNext').textContent=over.leg?'Nächstes Leg':'Revanche';
+    $('#wUndo').classList.toggle('hide',!!S.committed);
+    setTimeout(()=>{if(S&&S.over)$('#mWin').classList.remove('hide')},800);
+  }else $('#mWin').classList.add('hide');
+  if(fl)setTimeout(()=>{const g=$('#w'+fl);if(g)g.classList.remove('flash')},450);
+}
+
+/* ---------- Menü ---------- */
+let drawChips=null;
+function renderPlayers(){
+  const [mn,mx]=LIM[cfg.mode];
+  $('#plist').innerHTML=cfg.names.map((n,i)=>`<div class="pr" style="--pc:${COL[i]}"><i></i><input data-i="${i}" maxlength="16" placeholder="Spieler ${i+1}" autocomplete="off" value="${esc(n||'')}"><button data-r="${i}" aria-label="Spieler entfernen" ${cfg.names.length<=1?'disabled':''}>×</button></div>`).join('');
+  $('#addP').disabled=cfg.names.length>=8;
+  $('#plLbl').textContent=`Spieler (${mn}–${mx})`;
+}
+function seg(){
+  $$('.seg').forEach(g=>{const k=g.dataset.k,v=String(cfg[k]);g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))});
+  $$('.opt').forEach(e=>e.classList.toggle('hide',e.dataset.m!==cfg.mode));
+  $('#modeHint').textContent={x01:'Von 301, 501 oder 701 genau auf 0 runterspielen – mit Checkout-Vorschlägen.',cr:'15 bis 20 und Bull je dreimal treffen, dann Punkte sammeln. 2–4 Spieler.',atc:'Der Reihe nach 1 bis 20 treffen. Auch allein als Training.',ki:'Eigenes Double treffen, dann den anderen die Leben nehmen.'}[cfg.mode];
+  $('#outHint').textContent={s:'Beliebiger letzter Pfeil.',d:'Letzter Pfeil muss ein Double sein (Bullseye zählt). Vorschläge bis 170.',m:'Letzter Pfeil Double oder Triple.'}[cfg.dout];
+  $$('[data-t]').forEach(b=>{const on=!!set[b.dataset.t];b.setAttribute('aria-pressed',on);b.textContent=on?'An':'Aus'});
+}
+function renderMenu(){
+  renderPlayers();seg();if(drawChips)drawChips();
+  const c=$('#bCont');
+  if(S&&!S.committed){c.classList.remove('hide');c.innerHTML=`Spiel fortsetzen · ${MODES[S.mode]} · ${S.names.map(esc).join(', ')}`}
+  else c.classList.add('hide');
+}
+function show(g){$('#menu').classList.toggle('hide',g);$('#game').classList.toggle('hide',!g);window.scrollTo(0,0);wake(g);if(g){Z.x=Z.y=-128;Z.w=256;setVB();render(0)}else renderMenu()}
+
+function renderStats(){
+  const st=Object.values(ld('stats',{}));
+  const rows=st.map(r=>{const x=r.x01||{},c=r.cr||{},a=r.atc||{},k=r.ki||{};const g=(x.g||0)+(c.g||0)+(a.g||0)+(k.g||0),w=(x.w||0)+(c.w||0)+(a.w||0)+(k.w||0);
+    return{r,g,w,avg:x.d?avg(x.p,x.d):'–',c180:x.c180||0,hi:x.hi||'–',mpr:c.d?(c.marks/c.d*3).toFixed(2):'–',best:a.best||'–'}}).sort((a,b)=>b.w-a.w||b.g-a.g);
+  $('#stTab').innerHTML=rows.length?`<table class="st"><thead><tr><th>Spieler</th><th>Spiele</th><th>Siege</th><th>Ø</th><th>180er</th><th>Höchstes Finish</th><th>MPR</th><th>Uhr bestes</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.r.name)}</td><td>${x.g}</td><td>${x.w}</td><td>${x.avg}</td><td>${x.c180}</td><td>${x.hi}</td><td>${x.mpr}</td><td>${x.best}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Noch keine beendeten Spiele.</p>';
+  const h=ld('hist',[]);
+  $('#hList').innerHTML=h.length?h.map(g=>`<div class="hi"><div class="s">${MODES[g.mode]}${g.mode==='x01'?' '+g.o.start:''} · Sieger: ${esc(g.n[g.w[0]])}</div><div class="m">${new Date(g.t).toLocaleString('de-AT',{dateStyle:'medium',timeStyle:'short'})} · ${esc(g.sum)}</div></div>`).join(''):'<p class="empty">Noch keine Spiele gespielt.</p>';
+}
+function open(id){if(id==='mStats')renderStats();if(id==='mSet')seg();$('#'+id).classList.remove('hide')}
+function close(m){m.classList.add('hide')}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('pointerdown',()=>{if(set.sound)actx()},{passive:true});
+$('#plist').addEventListener('input',e=>{const i=+e.target.dataset.i;cfg.names[i]=e.target.value;sv('cfg',cfg)});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;cfg.names.splice(+b.dataset.r,1);sv('cfg',cfg);renderPlayers()});
+$('#addP').addEventListener('click',()=>{if(cfg.names.length>=8)return;cfg.names.push('');sv('cfg',cfg);renderPlayers();const ins=$$('#plist input');ins[ins.length-1].focus()});
+drawChips=DC.chips($('#pchips'),$('#plist'));
+DC.bindVoice($('#voiceT'));
+$$('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k,v=b.dataset.v;
+  cfg[k]=['start','bo','kiLives'].includes(k)?+v:v;sv('cfg',cfg);if(k==='mode')renderPlayers();seg()}));
+$$('[data-t]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t;set[k]=!set[k];sv('set',set);seg();if(k==='wake')wake(!$('#game').classList.contains('hide'));if(k==='sound'&&set.sound)snd('hit')}));
+$$('[data-open]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.open)));
+$$('[data-fs]').forEach(b=>b.addEventListener('click',fs));
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.closest('.modal'))));
+$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='mWin')close(m)}));
+
+$('#bNew').addEventListener('click',()=>{
+  const [mn,mx]=LIM[cfg.mode];
+  let names=cfg.names.map((x,i)=>(x||'').trim()||'Spieler '+(i+1));
+  if(names.length<mn){toast(`${MODES[cfg.mode]} braucht mindestens ${mn} Spieler`);return}
+  if(names.length>mx){toast(`${MODES[cfg.mode]}: höchstens ${mx} Spieler`);return}
+  names.forEach((x,i)=>{for(let j=0;j<i;j++)if(names[j].toLowerCase()===x.toLowerCase())names[i]=x+' ('+(i+1)+')'});
+  if(S&&!S.committed&&S.done)commit();
+  DC.addProfiles(names);
+  newGame(names,0);persist();show(true);
+  const nm=S.names[S.cur];
+  say(S.mode==='ki'?`${nm} beginnt. ${S.names.map((n,i)=>`${n} hat ${S.num[i]}`).join(', ')}`:S.mode==='x01'?`${S.o.start}. ${nm}, Game on!`:`${nm} beginnt`,true);
+  setTimeout(()=>{toast(`${nm} beginnt`,S.cur);snd('sw')},250);
+});
+$('#bCont').addEventListener('click',()=>show(true));
+$('#gMenu').addEventListener('click',()=>{persist();show(false)});
+$('#gSnd').addEventListener('click',()=>{set.sound=!set.sound;sv('set',set);render(0);if(set.sound)snd('hit')});
+bd.addEventListener('click',e=>{if(Z.block)return;const t=e.target.closest('[data-n]');if(!t)return;tapBoard(+t.dataset.n,t.dataset.m)});
+$('#zIn').addEventListener('click',()=>zoomAt(1.6,Z.x+Z.w/2,Z.y+Z.w/2));
+$('#zOut').addEventListener('click',()=>zoomAt(1/1.6,Z.x+Z.w/2,Z.y+Z.w/2));
+$('#zRst').addEventListener('click',()=>{Z.x=Z.y=-128;Z.w=256;setVB()});
+$('#bMiss').addEventListener('click',miss);
+$('#bUndo').addEventListener('click',undo);
+$('#bEnd').addEventListener('click',endTurn);
+$('#wUndo').addEventListener('click',()=>{close($('#mWin'));undo()});
+$('#wNext').addEventListener('click',()=>{
+  close($('#mWin'));stopFx();
+  if(S.over.leg){newLeg(false);const nm=S.names[S.cur];say(`Leg ${S.legNo}. ${nm}, Game on!`,true);setTimeout(()=>toast(`${nm} beginnt`,S.cur),200)}
+  else{commit();const o=S;const sv0=cfg;cfg=Object.assign({},cfg,{mode:o.mode,start:o.o.start,din:o.o.din,dout:o.o.dout,bo:o.o.bo,crPts:o.o.crPts,atcJump:o.o.atcJump,atcBull:o.o.atcBull,kiLives:o.o.kiLives});newGame(o.names,(o.first+1)%o.names.length);cfg=sv0;
+    const nm=S.names[S.cur];say(`Revanche. ${nm} beginnt`,true);setTimeout(()=>toast(`${nm} beginnt`,S.cur),200)}
+  persist();render(0);
+});
+$('#wMenu').addEventListener('click',()=>{close($('#mWin'));stopFx();if(S.done){commit();S=null;U=[];rm('game');rm('undo')}else persist();show(false)});
+
+function twoStep(btn,label,fn){let armed=false,t;btn.addEventListener('click',()=>{if(!armed){armed=true;btn.textContent='Wirklich? Nochmal tippen';t=setTimeout(()=>{armed=false;btn.textContent=label},3000)}else{clearTimeout(t);armed=false;btn.textContent=label;fn()}})}
+twoStep($('#bClr'),'Statistik & Verlauf zurücksetzen',()=>{rm('stats');rm('hist');renderStats();toast('Statistik gelöscht')});
+twoStep($('#bWipe'),'Klassiker-Daten löschen',()=>{['stats','hist','game','undo','cfg','set'].forEach(rm);S=null;U=[];set={sound:true,vib:true,wake:false};cfg={mode:'x01',names:['',''],start:501,din:'s',dout:'d',bo:1,crPts:'on',atcJump:'off',atcBull:'off',kiLives:3};close($('#mSet'));show(false);toast('Daten gelöscht')});
+
+document.addEventListener('keydown',e=>{
+  if($('#game').classList.contains('hide')||e.target.tagName==='INPUT')return;
+  const op=$$('.modal').find(m=>!m.classList.contains('hide'));
+  if(e.key==='Escape'&&op&&op.id!=='mWin'){close(op);return}
+  if(op)return;
+  if(e.key==='0')miss();
+  else if(e.key==='z'||e.key==='Z'||e.key==='Backspace'){e.preventDefault();undo()}
+  else if(e.key==='Enter')endTurn();
+});
+
+/* ---------- Start ---------- */
+if(S&&S.committed){S=null;U=[];rm('game');rm('undo')}
+renderMenu();
+try{if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>

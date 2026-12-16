@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Darts Spiele</title>
-<meta name="claude:search" content="Darts Spiele is a game menu for playing with a real dartboard: choose between Darts Tic Tac Toe for two or three players and Darts Eroberung, a territory conquest game for two to four players. Dark neon sports-bar look with gold accents and two large game cards that show a running game.">
+<meta name="claude:search" content="Darts Spiele is a game menu for playing with a real dartboard: choose Darts Tic Tac Toe, Darts Eroberung (territory conquest) or Darts Klassiker (301/501 with checkout suggestions, Cricket, Around the Clock, Killer). Includes saved player profiles with combined statistics and a voice announcer setting. Dark neon sports-bar look with gold accents and large game cards.">
 <meta name="theme-color" content="#0b0b0d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,6 +44,27 @@ header p{margin:0;color:var(--mute)}
 .tags .run{background:rgba(255,197,61,.15);color:var(--gold);font-weight:700}
 .go{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--gold);color:#17120a;font-family:var(--hd);font-size:22px;box-shadow:0 0 22px rgba(255,197,61,.3)}
 .more{text-align:center;color:var(--mute);font-size:14px;margin:6px 0 0}
+.pl{background:var(--p1);border:1px solid var(--ln);border-radius:22px;padding:16px;display:grid;gap:12px}
+.pl h2{font-size:26px}
+.sub{margin:0;color:var(--mute);font-size:14px}
+.pr{background:var(--p2);border-radius:14px;padding:10px 12px;display:grid;gap:4px}
+.prh{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.prh b{flex:1 1 140px;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prh span{display:flex;gap:6px}
+.prh span button{font-size:14px;padding:0 10px}
+.prh input{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--ln);background:#111;color:var(--ink);padding:0 10px;font:inherit;font-size:16px}
+.prh button,.add button,.tg button{min-height:40px;border:0;border-radius:10px;padding:0 12px;background:#33333c;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.prh button.del{background:#3a1418;color:#ffb3b8}
+.prs{font-size:13px;color:var(--mute);line-height:1.4}
+.prs b{color:var(--gold);font-weight:600}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
+.add button{min-height:46px;background:var(--gold);color:#17120a}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--p2);border-radius:14px;padding:8px 8px 8px 14px}
+.tg small{color:var(--mute);font-size:13px}
+.tg button{min-width:76px;min-height:46px}
+.tg button[aria-pressed=true]{background:var(--gold);color:#17120a}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (max-width:380px){.g{grid-template-columns:72px minmax(0,1fr)}.g svg{width:72px;height:72px}}
 </style>
 <main>
@@ -91,23 +112,71 @@ header p{margin:0;color:var(--mute)}
       </div>
       <span class="go">Spielen</span>
     </a>
+    <a class="g" href="klassiker/index.html" id="gKL">
+      <svg viewBox="-110 -110 220 220" aria-hidden="true"><circle r="106" fill="#050505" stroke="#ffc53d" stroke-width="3"/><g id="kb"></g>
+        <text y="16" text-anchor="middle" font-family="Oswald,Impact,sans-serif" font-size="52" font-weight="700" fill="#ffc53d" stroke="#050505" stroke-width="8" paint-order="stroke">501</text></svg>
+      <div>
+        <h2>Klassiker</h2>
+        <p>301 / 501 / 701 mit Checkout-Vorschlägen, Cricket, Rund um die Uhr und Killer.</p>
+        <div class="tags"><span>1–8 Spieler</span><span>Double In / Out</span><span class="run hide" id="sKL"></span></div>
+      </div>
+      <span class="go">Spielen</span>
+    </a>
   </div>
+  <section class="pl">
+    <h2>Spieler &amp; Statistik</h2>
+    <p class="sub">Spieler werden beim Spielstart automatisch gespeichert und stehen in jedem Spiel zur Schnellauswahl bereit.</p>
+    <div id="plist"></div>
+    <form id="addF" class="add"><input id="addN" maxlength="16" placeholder="Neuer Spieler" autocomplete="off"><button>Hinzufügen</button></form>
+  </section>
+  <section class="pl">
+    <h2>Einstellungen</h2>
+    <div class="tg"><span>Sprachansage<br><small>sagt an, wer dran ist, Treffer, Checkouts und Sieger – gilt für alle Spiele</small></span><button id="voiceT"></button></div>
+  </section>
   <p class="more">Spielstände und Statistik bleiben auf diesem Gerät gespeichert.</p>
 </main>
 <style>.hide{display:none!important}</style>
+<script src="shared/common.js"></script>
 <script>
 {
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],K=97/170;
 const pt=(r,d)=>{const a=d*Math.PI/180;return[(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)]};
 const sec=(r1,r2,a1,a2)=>{const[x1,y1]=pt(r2,a1),[x2,y2]=pt(r2,a2),[x3,y3]=pt(r1,a2),[x4,y4]=pt(r1,a1);return`M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`};
-document.getElementById('hb').innerHTML=ORDER.map((n,i)=>{const a1=i*18-9,a2=i*18+9,ev=i%2===0,s=ev?'#141414':'#e8dcc0',r=ev?'#d0313d':'#1f8a4c';
+const boardHtml=()=>ORDER.map((n,i)=>{const a1=i*18-9,a2=i*18+9,ev=i%2===0,s=ev?'#141414':'#e8dcc0',r=ev?'#d0313d':'#1f8a4c';
   return[[15.9,99,s],[99,107,r],[107,162,s],[162,170,r]].map(([x,y,c])=>`<path d="${sec(x*K,y*K,a1,a2)}" fill="${c}"/>`).join('')}).join('');
+document.getElementById('hb').innerHTML=boardHtml();document.getElementById('kb').innerHTML=boardHtml();
 const ld=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const t=ld('dttt_game');
 if(t&&!t.committed&&t.names){const e=document.getElementById('sTTT');e.textContent='Spiel läuft · '+t.names.map((n,i)=>n+' '+t.legs[i]).join(' : ');e.classList.remove('hide')}
 const r=ld('dero_game');
 if(r&&!r.committed&&r.names){const e=document.getElementById('sERO');e.textContent='Spiel läuft · Runde '+r.round+' · '+r.names.join(', ');e.classList.remove('hide')}
+const kl=ld('dkl_game');const MN={x01:'301/501',cr:'Cricket',atc:'Rund um die Uhr',ki:'Killer'};
+if(kl&&!kl.committed&&kl.names){const e=document.getElementById('sKL');e.textContent='Spiel läuft · '+MN[kl.mode]+' · '+kl.names.join(', ');e.classList.remove('hide')}
+/* Spieler & Statistik */
+const lc=s=>String(s).toLowerCase();
+function stat(n){const k=lc(n),t=(ld('dttt_stats')||{})[k],e=(ld('dero_stats')||{})[k],c=(ld('dkl_stats')||{})[k]||{};
+  const parts=[];let g=0,w=0;
+  if(t){g+=t.m;w+=t.w;parts.push(`Tic Tac Toe <b>${t.w}/${t.m}</b>`)}
+  if(e){g+=e.g;w+=e.w;parts.push(`Eroberung <b>${e.w}/${e.g}</b>`)}
+  const x=c.x01;if(x){g+=x.g;w+=x.w;parts.push(`301/501 <b>${x.w}/${x.g}</b> · Ø <b>${x.d?(x.p/x.d*3).toFixed(1):'–'}</b>${x.c180?` · <b>${x.c180}</b>× 180`:''}${x.hi?` · Finish bis <b>${x.hi}</b>`:''}`)}
+  const cr=c.cr;if(cr){g+=cr.g;w+=cr.w;parts.push(`Cricket <b>${cr.w}/${cr.g}</b> · MPR <b>${cr.d?(cr.marks/cr.d*3).toFixed(2):'–'}</b>`)}
+  const a=c.atc;if(a){g+=a.g;w+=a.w;parts.push(`Uhr <b>${a.w}/${a.g}</b>${a.best?` · beste <b>${a.best}</b> Pfeile`:''}`)}
+  const ki=c.ki;if(ki){g+=ki.g;w+=ki.w;parts.push(`Killer <b>${ki.w}/${ki.g}</b>`)}
+  return g?`${g} ${g===1?'Spiel':'Spiele'} · <b>${w}</b> ${w===1?'Sieg':'Siege'}<br>`+parts.join(' &nbsp;|&nbsp; '):'Noch keine beendeten Spiele';
+}
+let editing=null;
+function drawPl(){const l=DC.profiles();const el=document.getElementById('plist');
+  el.innerHTML=l.length?l.map(n=>`<div class="pr">${editing===n?`<div class="prh"><input id="ren" value="${esc(n)}" maxlength="16"><button data-save="${esc(n)}">OK</button><button data-cancel>×</button></div>`:`<div class="prh"><b>${esc(n)}</b><span><button data-edit="${esc(n)}">Ändern</button><button class="del" data-del="${esc(n)}">Löschen</button></span></div>`}<div class="prs">${stat(n)}</div></div>`).join(''):'<p class="sub">Noch keine Spieler gespeichert.</p>';
+  const r=document.getElementById('ren');if(r){r.focus();r.select()}}
+document.getElementById('plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.edit){editing=b.dataset.edit;drawPl()}
+  else if('cancel' in b.dataset){editing=null;drawPl()}
+  else if(b.dataset.save){const v=document.getElementById('ren').value;if(DC.renameProfile(b.dataset.save,v)){editing=null;drawPl()}else{document.getElementById('ren').style.borderColor='#ff3d4a'}}
+  else if(b.dataset.del){if(b.dataset.armed){DC.removeProfile(b.dataset.del);drawPl()}else{b.dataset.armed=1;b.textContent='Sicher?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Löschen'}},3000)}}});
+document.getElementById('plist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ren'){e.preventDefault();document.querySelector('[data-save]').click()}});
+document.getElementById('addF').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('addN');if(i.value.trim()){DC.addProfiles([i.value]);i.value='';drawPl()}});
+drawPl();DC.bindVoice(document.getElementById('voiceT'));
 try{if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
