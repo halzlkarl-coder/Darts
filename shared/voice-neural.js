@@ -140,7 +140,7 @@ window.NV = (function () {
     const lang = (eng.cfg.espeak && eng.cfg.espeak.voice) || 'de';
     const run = async () => {
       if (!eng.ph) eng.ph = await createPiperPhonemize({
-        print: l => { try { phOut && phOut(JSON.parse(l).phoneme_ids) } catch (e) {} },
+        print: l => { try { phOut && phOut(JSON.parse(l)) } catch (e) {} },
         printErr: () => {},
         locateFile: f => f.endsWith('.wasm') ? eng.phUrls.wasm : f.endsWith('.data') ? eng.phUrls.data : f
       });
@@ -150,6 +150,22 @@ window.NV = (function () {
       });
     };
     try { return await run() } catch (e) { eng.ph = null; return await run() }
+  }
+
+  /* Laute -> Nummern mit der Lauttabelle der jeweiligen Stimme (wie Piper):
+     ^ _ (Laut _)* $   – unbekannte Laute werden übersprungen */
+  function toIds(ph) {
+    const map = eng.cfg && eng.cfg.phoneme_id_map;
+    if (!map || !ph.phonemes) return ph.phoneme_ids;
+    const g = k => map[k], pad = g('_') || [0], ids = [].concat(g('^') || [1], pad);
+    let last = null;
+    for (const p of ph.phonemes) {
+      if (g(p)) { ids.push(...g(p), ...pad); last = p; continue }
+      if (last) { const c = (last + p).normalize('NFC'); if (c !== last + p && g(c)) { ids.splice(ids.length - g(last).length - pad.length, g(last).length + pad.length, ...g(c), ...pad); last = c; continue } }
+      const n = p.normalize('NFC'); if (g(n)) { ids.push(...g(n), ...pad); last = n }
+    }
+    ids.push(...(g('$') || [2]));
+    return ids;
   }
 
   /* ---------- Audio ---------- */
@@ -166,7 +182,8 @@ window.NV = (function () {
   async function synth(text, o) {
     const key = [eng.id, o.speaker || '', o.rate, text].join('|');
     if (cache.has(key)) return cache.get(key);
-    const ids = await phonemize(text);
+    const ph = await phonemize(text);
+    const ids = toIds(ph);
     const inf = eng.cfg.inference || {}; const sr = (eng.cfg.audio && eng.cfg.audio.sample_rate) || 22050;
     const len = (inf.length_scale || 1) / (o.rate || 1);
     const feeds = {
@@ -193,7 +210,7 @@ window.NV = (function () {
       const buf = await job;
       if (g !== gen) { if (playing === 'wait') playing = null; return }
       const a = actx(); const s = a.createBufferSource(); s.buffer = buf; s.connect(a.destination);
-      playing = s; s.onended = () => { if (playing === s) playing = null; pump(g) }; s.start();
+      playing = s; lastError = ''; s.onended = () => { if (playing === s) playing = null; pump(g) }; s.start();
     } catch (e) { playing = null; lastError = e && e.message; pump(g) }
   }
   let lastError = '';

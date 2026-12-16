@@ -1,4 +1,4 @@
-const C='darts-spiele-v6';
+const C='darts-spiele-v7';
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png',
   './tictactoe/index.html','./tictactoe/icon-192.png','./eroberung/index.html','./eroberung/icon-192.png',
   './klassiker/index.html','./klassiker/icon-192.png','./shared/common.js','./shared/voice-neural.js','./shared/vendor/ort.wasm.min.js','./shared/vendor/piper_phonemize.js'];
