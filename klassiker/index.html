@@ -132,7 +132,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
 .gbar svg{width:22px;height:22px;display:block}
 .meta{flex:1;text-align:center;font-size:14px;color:var(--mute);line-height:1.25}
 .meta b{color:var(--gold);font-family:var(--hd);font-size:17px;font-weight:500}
-#sb{max-height:34dvh;overflow:auto}
+#sb{max-height:36dvh;overflow:auto}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .pc{--pc:#888;background:var(--p1);border:2px solid var(--ln);border-radius:16px;padding:7px 11px;display:grid;gap:1px;opacity:.65;transition:border-color .25s,box-shadow .25s,opacity .25s}
 .pc.on{opacity:1;border-color:var(--pc);box-shadow:0 0 20px color-mix(in srgb,var(--pc) 45%,transparent)}
@@ -141,7 +141,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
 .pt i{width:11px;height:11px;border-radius:50%;background:var(--pc);box-shadow:0 0 8px var(--pc);flex:none}
 .pn{flex:1;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pt svg{flex:none}
-.pv{font-family:var(--hd);font-size:34px;line-height:1.05;color:var(--ink)}
+.pv{font-family:var(--hd);font-size:40px;line-height:1;color:var(--ink)}
 .pc.on .pv{color:var(--gold)}
 .ps{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
 .bar{height:6px;border-radius:3px;background:var(--p2);overflow:hidden}.bar b{display:block;height:100%;background:var(--pc)}
@@ -149,6 +149,16 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
 .lv i{font-style:normal;font-family:var(--hd);font-size:14px;color:#d6d6dd;background:var(--p2);border-radius:6px;padding:0 6px;line-height:20px}
 .lv b{font-family:var(--hd);font-size:14px;color:var(--ink);font-weight:500;margin-left:2px}.lv b.bu{color:#ff7b85}
 .lvr td{font-size:12px;color:var(--mute);font-family:var(--hd);padding-bottom:3px;white-space:nowrap}
+.act .pc{opacity:1}
+.oth{display:flex;flex-wrap:nowrap;gap:6px;margin-top:6px;overflow-x:auto;scrollbar-width:none}.oth::-webkit-scrollbar{display:none}
+.pm{--pc:#888;display:flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:var(--p1);border:1px solid var(--ln);font-size:14px;min-height:34px;flex:1 0 auto;max-width:100%}
+.pm i{width:9px;height:9px;border-radius:50%;background:var(--pc);flex:none}
+.pm .pn{flex:0 1 auto;font-size:14px;font-weight:700;max-width:7em}
+.pm b{font-family:var(--hd);font-size:19px;font-weight:500;color:var(--ink)}
+.pm b small{font-size:13px;color:var(--mute)}
+.pm .lvs{margin-left:auto;font-family:var(--hd);font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm .lvs em{font-style:normal;color:#d6d6dd}.pm .lvs em.bu{color:#ff7b85}
+.pm.dead{opacity:.35}
 .kb{font-family:var(--hd);font-size:12px;padding:0 7px;border-radius:999px;background:var(--gold);color:#17120a}
 .lives{letter-spacing:2px;color:var(--pc);font-size:14px}
 .ct{width:100%;border-collapse:collapse;font-size:15px;text-align:center}
@@ -175,11 +185,11 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
 .im{flex:none;padding:4px}.im button{min-height:38px;font-size:14px;padding:0 12px}
 .pad{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
 .mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mods button{min-height:46px;font-family:var(--hd);font-size:20px;background:var(--p1);border:2px solid var(--ln)}
+.mods button{min-height:40px;font-family:var(--hd);font-size:20px;background:var(--p1);border:2px solid var(--ln)}
 .mods button[data-mod=s][aria-pressed=true]{border-color:#e8dcc0;background:#2b2a26}
 .mods button[data-mod=d][aria-pressed=true]{border-color:#d0313d;background:#d0313d;color:#fff;box-shadow:0 0 16px rgba(208,49,61,.5)}
 .mods button[data-mod=t][aria-pressed=true]{border-color:#1f8a4c;background:#1f8a4c;color:#fff;box-shadow:0 0 16px rgba(31,138,76,.5)}
-.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(34px,1fr);gap:6px;min-height:0}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(28px,1fr);gap:6px;min-height:0}
 .keys.cr{grid-template-columns:repeat(3,minmax(0,1fr))}
 .keys.cr .b25{grid-column:span 1}.keys.cr .bull{grid-column:span 2}
 .keys button{min-height:0;height:100%;padding:0;font-family:var(--hd);font-size:clamp(20px,5.5vw,28px);background:var(--p1);border:1px solid var(--ln);border-radius:12px}
@@ -190,7 +200,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
 .keys .bull{grid-column:span 2;color:var(--gold)}
 .keys .b25{grid-column:span 3;color:#7fd3a0}
 .keys.md button:not(.bull):not(.b25):not(.tgt):not(.kc){color:#ff7b85}.keys.mt button:not(.bull):not(.b25):not(.tgt):not(.kc){color:#6ee7a0}
-.arena.pm #bd,.arena.pm #zbar,.arena.pm #zhint{display:none}.arena:not(.pm) #pad{display:none}
+.arena.pm #bd,.arena.pm .ztop{display:none}.arena.pm{grid-template-rows:minmax(0,1fr)}.arena:not(.pm) #pad{display:none}
 #bd{height:100%;max-width:100%;aspect-ratio:1;min-height:200px;display:block;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:50%}
 #bd.zoomed{border-radius:18px;outline:2px solid var(--ln)}
 #bd [data-n]{cursor:pointer}
@@ -220,12 +230,13 @@ h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
   <div class="gbar">
     <button id="gMenu" aria-label="Hauptmenü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="meta" id="meta"></div>
+    <button id="gIn" aria-label="Eingabe umschalten: Zahlenfeld oder Scheibe"></button>
     <button id="gSnd" aria-label="Ton an/aus"></button>
     <button data-fs aria-label="Vollbild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
   <div id="sb"></div>
   <div class="visit" id="visit"></div>
-  <div class="arena"><div class="ztop"><div class="seg im" id="imSeg"><button data-im="pad">Zahlen</button><button data-im="board">Scheibe</button></div><div class="zhint" id="zhint">Mit zwei Fingern zoomen</div><div class="zbar" id="zbar"><button id="zIn" aria-label="Hineinzoomen">+</button><button id="zOut" aria-label="Herauszoomen">−</button><button id="zRst" aria-label="Ganze Scheibe zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg></button></div></div><svg id="bd" viewBox="-128 -128 256 256" aria-label="Dartscheibe – tippe, wo dein Pfeil steckt"></svg><div id="pad" class="pad"><div class="mods" id="mods"><button data-mod="s">Single</button><button data-mod="d">Double</button><button data-mod="t">Triple</button></div><div class="keys" id="keys"></div></div></div>
+  <div class="arena"><div class="ztop"><div class="zhint" id="zhint">Mit zwei Fingern zoomen</div><div class="zbar" id="zbar"><button id="zIn" aria-label="Hineinzoomen">+</button><button id="zOut" aria-label="Herauszoomen">−</button><button id="zRst" aria-label="Ganze Scheibe zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg></button></div></div><svg id="bd" viewBox="-128 -128 256 256" aria-label="Dartscheibe – tippe, wo dein Pfeil steckt"></svg><div id="pad" class="pad"><div class="mods" id="mods"><button data-mod="s">Single</button><button data-mod="d">Double</button><button data-mod="t">Triple</button></div><div class="keys" id="keys"></div></div></div>
   <div class="status" id="status"></div>
   <div class="ctrls">
     <button id="bMiss" class="miss">Fehlwurf</button>
@@ -283,7 +294,7 @@ table.st{width:100%;border-collapse:collapse;font-size:15px}
 
 <div class="modal hide" id="mRules"><div class="sheet">
   <h2>Spielregeln</h2>
-  <p>Ihr werft auf eine echte Scheibe und tragt jeden Pfeil ein. Zwei Eingabearten (oben umschaltbar): <b>Zahlen</b> – bei Bedarf zuerst <b>Double</b> oder <b>Triple</b> antippen, dann die Zahl (danach springt es automatisch zurück auf Single); oder <b>Scheibe</b> – genau dort tippen, wo der Pfeil steckt (zoombar). Pfeile neben der Scheibe: „Fehlwurf“. Jeder hat drei Pfeile pro Aufnahme.</p>
+  <p>Ihr werft auf eine echte Scheibe und tragt jeden Pfeil ein. Zwei Eingabearten (oben rechts mit dem Symbol umschalten): <b>Zahlen</b> – bei Bedarf zuerst <b>Double</b> oder <b>Triple</b> antippen, dann die Zahl (danach springt es automatisch zurück auf Single); oder <b>Scheibe</b> – genau dort tippen, wo der Pfeil steckt (zoombar). Pfeile neben der Scheibe: „Fehlwurf“. Jeder hat drei Pfeile pro Aufnahme.</p>
   <h3>301 / 501 / 701</h3>
   <ul>
     <li>Alle starten mit derselben Punktzahl; jeder Treffer wird abgezogen. Wer genau auf 0 kommt, gewinnt das Leg.</li>
@@ -652,9 +663,13 @@ function render(fl){
   const lastV=i=>{const v=S.lastV&&S.lastV[i];if(!v)return '<div class="lv"><span>Letzte: –</span></div>';
     return `<div class="lv">${v.d.map(x=>`<i>${esc(x)}</i>`).join('')}${v.s===null?'':v.s==='bust'?'<b class="bu">Bust</b>':`<b>= ${v.s}</b>`}</div>`};
   let sb='';
-  if(S.mode==='x01')sb=`<div class="cards">${S.names.map((n,i)=>card(i,`<div class="pv">${S.rem[i]}</div><div class="ps"><span>Ø ${avg(S.st.p[i],S.st.d[i])}</span><span>${o.bo>1?'Legs '+S.legs[i]:(S.inn[i]?'':'nicht eröffnet')}</span></div>${lastV(i)}`)).join('')}</div>`;
-  if(S.mode==='atc'){const sq=SEQ();sb=`<div class="cards">${S.names.map((n,i)=>card(i,`<div class="pv">${S.t[i]>=sq.length?'✓':lab(sq[S.t[i]])}</div><div class="bar"><b style="width:${Math.round(S.t[i]/sq.length*100)}%"></b></div><div class="ps"><span>Ziel</span><span>${S.st.d[i]} Pfeile</span></div>${lastV(i)}`)).join('')}</div>`}
-  if(S.mode==='ki')sb=`<div class="cards">${S.names.map((n,i)=>card(i,`<div class="pt"><span class="pv" style="color:${COL[i]}">D${S.num[i]}</span>${S.kil[i]&&!S.dead[i]?'<span class="kb">KILLER</span>':''}</div><div class="ps"><span class="lives">${S.dead[i]?'raus':'●'.repeat(S.lives[i])+'<span style="opacity:.2">'+'●'.repeat(Math.max(0,o.kiLives-S.lives[i]))+'</span>'}</span></div>${lastV(i)}`,S.dead[i]?'dead':'')).join('')}</div>`;
+  /* aktiver Spieler groß, die anderen als schmale Zeilen (in Wurfreihenfolge) */
+  const lastS=i=>{const v=S.lastV&&S.lastV[i];if(!v)return '';return v.d.map(esc).join(' ')+(v.s===null?'':v.s==='bust'?' <em class="bu">Bust</em>':` <em>= ${v.s}</em>`)};
+  const arrange=(big,val,extra)=>{const np=NP(),a=over?(over.w&&over.w[0]!=null?over.w[0]:p):p;const ord=[];for(let k=1;k<np;k++)ord.push((a+k)%np);
+    return `<div class="act">${big(a)}</div>`+(ord.length?`<div class="oth">${ord.map(i=>`<div class="pm ${extra?extra(i):''}" style="--pc:${COL[i]}"><i></i><span class="pn">${esc(S.names[i])}</span><b>${val(i)}</b><span class="lvs">${lastS(i)}</span></div>`).join('')}</div>`:'')};
+  if(S.mode==='x01')sb=arrange(i=>card(i,`<div class="pv">${S.rem[i]}</div><div class="ps"><span>Ø ${avg(S.st.p[i],S.st.d[i])}</span><span>${o.bo>1?'Legs '+S.legs[i]:(S.inn[i]?'':'nicht eröffnet')}</span></div>${lastV(i)}`),i=>S.rem[i]+(o.bo>1?`<small> · ${S.legs[i]} L</small>`:''));
+  if(S.mode==='atc'){const sq=SEQ();sb=arrange(i=>card(i,`<div class="pv">${S.t[i]>=sq.length?'✓':lab(sq[S.t[i]])}</div><div class="bar"><b style="width:${Math.round(S.t[i]/sq.length*100)}%"></b></div><div class="ps"><span>Ziel</span><span>${S.st.d[i]} Pfeile</span></div>${lastV(i)}`),i=>'→ '+(S.t[i]>=sq.length?'✓':lab(sq[S.t[i]])))}
+  if(S.mode==='ki')sb=arrange(i=>card(i,`<div class="pt"><span class="pv" style="color:${COL[i]}">D${S.num[i]}</span>${S.kil[i]&&!S.dead[i]?'<span class="kb">KILLER</span>':''}</div><div class="ps"><span class="lives">${S.dead[i]?'raus':'●'.repeat(S.lives[i])+'<span style="opacity:.2">'+'●'.repeat(Math.max(0,o.kiLives-S.lives[i]))+'</span>'}</span></div>${lastV(i)}`,S.dead[i]?'dead':''),i=>`D${S.num[i]} <small style="color:var(--pc)">${S.dead[i]?'raus':'●'.repeat(S.lives[i])}</small>${S.kil[i]&&!S.dead[i]?' <small class="kb">K</small>':''}`,i=>S.dead[i]?'dead':'');
   if(S.mode==='cr'){
     sb=`<table class="ct"><thead><tr><th></th>${S.names.map((n,i)=>`<th class="${S.cur===i&&!over?'on':''}" style="color:${S.cur===i&&!over?'':COL[i]}">${esc(n)}</th>`).join('')}</tr><tr class="lvr"><td></td>${S.names.map((_,i)=>{const v=S.lastV&&S.lastV[i];return `<td>${v?v.d.map(esc).join(' '):'–'}</td>`}).join('')}</tr></thead><tbody>`+
       CT.map((t,ti)=>`<tr class="${S.names.every((_,q)=>S.mk[q][ti]>=3)?'cl':''}"><td class="t">${lab(t)}</td>${S.names.map((_,q)=>`<td class="mk" style="color:${COL[q]}">${marksSym(S.mk[q][ti])}</td>`).join('')}</tr>`).join('')+
@@ -708,7 +723,7 @@ function render(fl){
 /* ---------- Zahlenfeld ---------- */
 function renderPad(){
   const pm=set.input!=='board';$('.arena').classList.toggle('pm',pm);
-  $$('#imSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.im===(pm?'pad':'board')));
+  $('#gIn').innerHTML=pm?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';$('#gIn').title=pm?'Zur Scheibe wechseln':'Zum Zahlenfeld wechseln';
   if(!pm||!S)return;
   $$('#mods button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mod===MOD));
   const pre={s:'',d:'D',t:'T'}[MOD],p=S.cur,over=S.over;
@@ -723,7 +738,7 @@ function renderPad(){
 }
 $('#mods').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(!b)return;MOD=(MOD===b.dataset.mod&&MOD!=='s')?'s':b.dataset.mod;renderPad()});
 $('#keys').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||b.disabled)return;const n=+b.dataset.n;const m=b.dataset.m||MOD;MOD='s';tapBoard(n,m)});
-$('#imSeg').addEventListener('click',e=>{const b=e.target.closest('[data-im]');if(!b)return;set.input=b.dataset.im;sv('set',set);Z.x=Z.y=-128;Z.w=256;setVB();render(0)});
+$('#gIn').addEventListener('click',()=>{set.input=set.input==='board'?'pad':'board';sv('set',set);Z.x=Z.y=-128;Z.w=256;setVB();render(0)});
 
 /* ---------- Menü ---------- */
 let drawChips=null;
