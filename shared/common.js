@@ -36,7 +36,7 @@ window.DC = (function () {
     profi: { label: 'Turnier-Ansager',
       turn: ['{n}, bitte!', '{n}, Ihr Wurf!', 'Weiter geht es mit {n}!'],
       start: ['{n}, Game on!', 'Das Spiel beginnt. {n}, Game on!'],
-      t180: ['Einhundert-achtzig!', 'One hundred and eighty! Einhundertachtzig!'],
+      t180: ['Einhundertachtzig!', 'One hundred and eighty!'],
       bust: ['No score! Überworfen.', 'Überworfen. No score.'],
       zero: ['No score.'],
       need: ['{n}, Sie benötigen {x}.', '{n}, Sie brauchen {x}.'],

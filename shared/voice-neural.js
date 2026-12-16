@@ -12,6 +12,7 @@ window.NV = (function () {
 
   const VOICES = {
     thorsten: { label: 'Thorsten (männlich)', path: 'de/de_DE/thorsten/medium/de_DE-thorsten-medium', mb: 63 },
+    thorstenhq: { label: 'Thorsten – beste Qualität', path: 'de/de_DE/thorsten/high/de_DE-thorsten-high', mb: 114 },
     emo: { label: 'Thorsten mit Gefühl', path: 'de/de_DE/thorsten_emotional/medium/de_DE-thorsten_emotional-medium', mb: 77 },
     kerstin: { label: 'Kerstin (weiblich)', path: 'de/de_DE/kerstin/low/de_DE-kerstin-low', mb: 63 },
     ramona: { label: 'Ramona (weiblich)', path: 'de/de_DE/ramona/low/de_DE-ramona-low', mb: 63 },
@@ -179,12 +180,33 @@ window.NV = (function () {
   ['pointerdown', 'keydown', 'touchend'].forEach(t => document.addEventListener(t, () => actx(), { passive: true }));
 
   const cache = new Map();
+  /* Englische Darts-Begriffe so schreiben, wie eine deutsche Stimme sie richtig ausspricht */
+  const SAY = [[/\bGame shot\b/gi, 'Gäim schott'], [/\bGame on\b/gi, 'Gäim onn'], [/\bNo score\b/gi, 'No skor'], [/\bOne hundred and eighty\b/gi, 'Wann hanndred änd äiti'], [/\bLeg\b/g, 'Legg'], [/\bBullseye\b/gi, 'Bulls-ai'], [/\bBull\b/g, 'Bull'], [/\bCheckout\b/gi, 'Tschäck-aut'], [/\bKiller\b/g, 'Killer'], [/\bGame\b/gi, 'Gäim']];
+  function prep(t) { SAY.forEach(([r, w]) => { t = t.replace(r, w) }); return t.replace(/\s+/g, ' ').trim() }
+  function sentences(t) { return prep(t).split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(x => x && /[\p{L}\p{N}]/u.test(x)) }
   async function synth(text, o) {
     const key = [eng.id, o.speaker || '', o.rate, text].join('|');
     if (cache.has(key)) return cache.get(key);
+    const sr = (eng.cfg.audio && eng.cfg.audio.sample_rate) || 22050;
+    const parts = [];
+    for (const sen of sentences(text)) {
+      parts.push(await synthOne(sen, o));
+      parts.push(new Float32Array(Math.round(sr * (/[!?]$/.test(sen) ? .16 : .22))));
+    }
+    if (parts.length) parts.pop();
+    const lead = Math.round(sr * .12), fade = Math.round(sr * .012);
+    const len = parts.reduce((a, x) => a + x.length, 0);
+    const a = actx(); const buf = a.createBuffer(1, lead + len + Math.round(sr * .05), sr); const ch = buf.getChannelData(0);
+    let off = lead; for (const x of parts) { ch.set(x, off); off += x.length }
+    for (let i = 0; i < fade && i < len; i++) { ch[lead + i] *= i / fade; ch[lead + len - 1 - i] *= i / fade }
+    if (cache.size > 60) cache.delete(cache.keys().next().value);
+    cache.set(key, buf);
+    return buf;
+  }
+  async function synthOne(text, o) {
     const ph = await phonemize(text);
     const ids = toIds(ph);
-    const inf = eng.cfg.inference || {}; const sr = (eng.cfg.audio && eng.cfg.audio.sample_rate) || 22050;
+    const inf = eng.cfg.inference || {};
     const len = (inf.length_scale || 1) / (o.rate || 1);
     const feeds = {
       input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
@@ -194,11 +216,11 @@ window.NV = (function () {
     const map = eng.cfg.speaker_id_map || {};
     if (Object.keys(map).length) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(map[o.speaker] ?? map.neutral ?? 0)]), [1]);
     const out = await eng.sess.run(feeds);
-    const pcm = (out.output || out[Object.keys(out)[0]]).data;
-    const a = actx(); const buf = a.createBuffer(1, pcm.length, sr); buf.copyToChannel(Float32Array.from(pcm), 0);
-    if (cache.size > 60) cache.delete(cache.keys().next().value);
-    cache.set(key, buf);
-    return buf;
+    const pcm = Float32Array.from((out.output || out[Object.keys(out)[0]]).data);
+    /* Lautstärke angleichen (leise Modelle anheben, Übersteuerung vermeiden) */
+    let mx = 0; for (let i = 0; i < pcm.length; i++) { const v = Math.abs(pcm[i]); if (v > mx) mx = v }
+    if (mx > 0) { const g = Math.min(4, .92 / mx); for (let i = 0; i < pcm.length; i++) pcm[i] *= g }
+    return pcm;
   }
   let queue = [], playing = null, gen = 0;
   function stop() { gen++; queue = []; try { playing && playing.stop && playing.stop() } catch (e) {} playing = null }
