@@ -1,0 +1,5 @@
+Fremde Bausteine für die natürlichen Stimmen:
+- ort.wasm.min.js: ONNX Runtime Web 1.18.0, Microsoft, MIT-Lizenz (https://github.com/microsoft/onnxruntime)
+- piper_phonemize.js: @diffusionstudio/piper-wasm 1.0.0, MIT-Lizenz (https://github.com/diffusion-studio/piper-wasm)
+Zur Laufzeit geladen (nicht in diesem Repository): ONNX-Runtime-WASM und Phonemizer-Daten (espeak-ng, GPL-3.0) über jsDelivr,
+Piper-Stimmmodelle über Hugging Face (Thorsten: CC0, Thorsten-Voice von Thorsten Müller; weitere Stimmen laut jeweiliger Modellkarte).

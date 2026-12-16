@@ -7,7 +7,20 @@ window.DC = (function () {
   const rawSv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
 
   /* ---------- Sprachansage ---------- */
-  let voice = Object.assign({ on: false, name: '', style: 'normal', pitch: 1, rate: 1.05 }, ld('voice', {}));
+  let voice = Object.assign({ on: false, name: '', style: 'normal', pitch: 1, rate: 1.05, engine: 'device', nv: 'thorsten', emo: 'neutral' }, ld('voice', {}));
+  const HERE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/[^/]*$/, '') : '';
+  let nvReady = false;
+  (function loadNV() {
+    try {
+      const sc = document.createElement('script'); sc.src = HERE + 'voice-neural.js';
+      sc.onload = async () => {
+        if (!window.NV) return;
+        const inst = await NV.installed(); nvReady = inst.includes(voice.nv);
+        if (voice.on && voice.engine === 'neural' && nvReady) setTimeout(() => NV.warm(voice.nv), 300);
+      };
+      document.head.appendChild(sc);
+    } catch (e) {}
+  })();
   let deVoice = null;
   function pickVoice() {
     try {
@@ -78,6 +91,10 @@ window.DC = (function () {
     const t = styled(String(text)).replace(/–/g, ',').replace(/·/g, ',');
     flush = flush !== false;
     try {
+      if (voice.engine === 'neural' && nvReady && window.NV) {
+        NV.speak(t, { id: voice.nv, speaker: voice.emo, rate: voice.rate, flush }).catch(() => { nvReady = false; voice.engine = 'device'; say(text, flush); voice.engine = 'neural'; nvReady = true });
+        return;
+      }
       if (window.AndroidApp && AndroidApp.speak) {
         try { if (AndroidApp.setVoiceParams) AndroidApp.setVoiceParams(voice.name || '', voice.pitch, voice.rate) } catch (e) {}
         AndroidApp.speak(t, flush); return }
@@ -96,6 +113,12 @@ window.DC = (function () {
   }
   function voiceInfo() {
     try {
+      if (voice.engine === 'neural') {
+        if (!window.NV) return 'Natürliche Stimme wird geladen …';
+        if (!nvReady) return 'Natürliche Stimme ist noch nicht heruntergeladen – oben auf „Herunterladen“ tippen. Bis dahin spricht die Gerätestimme.';
+        const er = NV.error();
+        return er ? 'Natürliche Stimme: Fehler (' + er + ') – es wird die Gerätestimme verwendet.' : 'Natürliche Stimme aktiv (' + NV.VOICES[voice.nv].label + '). Die erste Ansage nach dem Öffnen dauert etwas länger. Kein Ton? Lautstärke prüfen.';
+      }
       if (window.AndroidApp && AndroidApp.speak) {
         const st = AndroidApp.ttsState ? AndroidApp.ttsState() : 'unbekannt';
         return st === 'ok' ? 'Android-Sprachausgabe bereit (deutsche Stimme gefunden).'
@@ -135,8 +158,64 @@ window.DC = (function () {
       return speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)).map(v => ({ id: v.voiceURI, label: v.name + (/AT/i.test(v.lang) ? ' (AT)' : /CH/i.test(v.lang) ? ' (CH)' : '') }));
     } catch (e) { return [] }
   }
+  function bindNatural(el) {
+    const box = document.createElement('div'); box.className = 'nvbox';
+    box.innerHTML = `<label><span>Stimmart</span><select data-n="engine"><option value="device">Gerätestimme</option><option value="neural">Natürliche Stimme (Download)</option></select></label>
+      <div data-n="nat" style="display:grid;gap:10px">
+        <label><span>Natürliche Stimme</span><select data-n="nv"></select></label>
+        <label data-n="emoL"><span>Gefühl (z. B. betrunken, flüsternd)</span><select data-n="emo"></select></label>
+        <div data-n="st" class="nvst"></div>
+        <div class="nvbtns"><button type="button" data-n="dl"></button><button type="button" data-n="rm">Löschen</button></div>
+        <div class="nvbar" data-n="bar" hidden><b></b></div>
+      </div>`;
+    el.prepend(box);
+    const q = n => box.querySelector(`[data-n=${n}]`);
+    const en = q('engine'), nv = q('nv'), emo = q('emo'), st = q('st'), dl = q('dl'), rm = q('rm'), bar = q('bar');
+    let busy = false;
+    async function draw() {
+      en.value = voice.engine;
+      q('nat').style.display = voice.engine === 'neural' ? 'grid' : 'none';
+      el.querySelectorAll('[data-v=voice],[data-v=pitch]').forEach(x => { const l = x.closest('label'); if (l) l.style.display = voice.engine === 'neural' ? 'none' : '' });
+      if (!window.NV) { st.textContent = 'Wird geladen …'; setTimeout(draw, 500); return }
+      if (!nv.options.length) nv.innerHTML = Object.entries(NV.VOICES).map(([k, v]) => `<option value="${k}">${esc(v.label)} – ${v.mb} MB</option>`).join('');
+      nv.value = voice.nv;
+      const sup = NV.supported();
+      const inst = await NV.installed(); nvReady = inst.includes(voice.nv);
+      const sp = nvReady ? await NV.speakers(voice.nv) : [];
+      q('emoL').style.display = sp.length ? '' : 'none';
+      emo.innerHTML = sp.map(x => `<option value="${x.id}">${esc(x.label)}</option>`).join('');
+      if (sp.length) emo.value = sp.some(x => x.id === voice.emo) ? voice.emo : 'neutral';
+      if (sup) { st.textContent = sup; dl.disabled = true; rm.hidden = true; dl.textContent = 'Herunterladen'; return }
+      const need = NV.VOICES[voice.nv].mb + (inst.length ? 0 : NV.RT_MB);
+      st.textContent = busy ? 'Lädt … bitte die Seite geöffnet lassen.' : nvReady ? '✓ Installiert – funktioniert jetzt auch offline.' : `Noch nicht installiert. Einmaliger Download ca. ${need} MB (am besten im WLAN).`;
+      dl.textContent = nvReady ? 'Probe anhören' : 'Herunterladen'; dl.disabled = busy; rm.hidden = !nvReady || busy;
+    }
+    en.addEventListener('change', () => { voice.engine = en.value; sv('voice', voice); draw() });
+    nv.addEventListener('change', () => { voice.nv = nv.value; sv('voice', voice); draw() });
+    emo.addEventListener('change', () => { voice.emo = emo.value; sv('voice', voice); const was = voice.on; voice.on = true; say('Einhundertachtzig! Karl, du brauchst 40.', true); voice.on = was });
+    dl.addEventListener('click', async () => {
+      if (nvReady) { const was = voice.on; voice.on = true; say('Hallo! Ich bin deine neue Darts-Stimme. Einhundertachtzig!', true); voice.on = was; return }
+      busy = true; bar.hidden = false; draw();
+      try {
+        await NV.download(voice.nv, f => { bar.firstChild.style.width = Math.round(f * 100) + '%'; st.textContent = `Lädt … ${Math.round(f * 100)} %` });
+        nvReady = true; busy = false; bar.hidden = true; await draw();
+        st.textContent = '✓ Installiert. Stimme wird vorbereitet …';
+        await NV.warm(voice.nv);
+        const was = voice.on; voice.on = true; say('Fertig! Die natürliche Stimme ist bereit.', true); voice.on = was;
+        draw();
+      } catch (e) { busy = false; bar.hidden = true; await draw(); st.textContent = 'Download fehlgeschlagen (' + (e && e.message) + '). Internetverbindung prüfen und nochmal versuchen.' }
+    });
+    rm.addEventListener('click', async () => {
+      if (!rm.dataset.a) { rm.dataset.a = 1; rm.textContent = 'Sicher?'; setTimeout(() => { delete rm.dataset.a; rm.textContent = 'Löschen' }, 3000); return }
+      await NV.remove(voice.nv); nvReady = false; delete rm.dataset.a; rm.textContent = 'Löschen'; draw();
+    });
+    draw();
+  }
   function bindSettings(el) {
     if (!el) return;
+    if (!document.getElementById('nvcss')) { const st = document.createElement('style'); st.id = 'nvcss'; st.textContent = '.nvbox{display:grid;gap:10px}.nvbox label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.nvbox select{min-height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:var(--ink);padding:0 10px;font:inherit;font-size:16px}.nvst{font-size:14px;color:var(--mute);line-height:1.4}.nvbtns{display:flex;gap:8px}.nvbtns button{flex:1;min-height:46px;border:0;border-radius:12px;background:var(--gold);color:#17120a;font:inherit;font-weight:700;cursor:pointer}.nvbtns button[data-n=rm]{flex:none;background:#3a1418;color:#ffb3b8;padding:0 14px}.nvbtns button:disabled{opacity:.5}.nvbar{height:8px;border-radius:4px;background:var(--p2);overflow:hidden}.nvbar b{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}'; document.head.appendChild(st) }
+    if (!el.querySelector('.nvbox')) bindNatural(el);
+
     const vs = el.querySelector('[data-v=voice]'), sy = el.querySelector('[data-v=style]'), pi = el.querySelector('[data-v=pitch]'), ra = el.querySelector('[data-v=rate]');
     const fill = () => {
       const l = voiceList();
