@@ -233,7 +233,7 @@ function renderHeute(){
  <div class="small mut">${info.join(' · ')||'&nbsp;'}</div>
  <div class="btns">${btn}</div></div>`;
  const done=todayDone(),until=done?t:addDays(t,-1),sal=saldoUntil(until),za=zaUntil(until),u=urlaubInfo();
- h+=`<div class="grid2"><div class="card"><div class="k">Mehrzeit (1:1)</div><div class="v ${cls(sal)}">${fmt(sal,true)}</div><div class="small mut">${done?'inkl. heute':'bis gestern'}</div></div>
+ h+=`<div class="grid2"><div class="card"><div class="k">Mehrzeit (1:1)</div><div class="v ${cls(sal)}">${fmt(sal,true)}</div><div class="small mut">ohne Zuschlag · ${done?'inkl. heute':'bis gestern'}</div></div>
  <div class="card"><div class="k">Zeitausgleich nutzbar</div><div class="v ${cls(za)}">${fmt(za,true)}</div><div class="small mut">inkl. ${num(st.zuschlag)} % Zuschlag</div></div></div>
  <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><div><div class="k">Resturlaub</div><div class="v">${fmt(u.rest)} h</div></div><div class="small mut" style="text-align:right">${u.year}: ${fmt(u.used)} h genommen<br>${u.krank} Krankenstandstage</div></div>`;
  h+=`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><h4>Heute</h4><div style="display:flex;gap:6px"><button onclick="openRange()" style="padding:8px 12px;font-size:14px">📅 Zeitraum</button><button onclick="openEditor('${t}')" style="padding:8px 12px;font-size:14px">✎ Bearbeiten</button></div></div>`;
@@ -257,7 +257,7 @@ function monthData(y,m){const days=monthDays(y,m);let ist=0,soll=0,url=0,krank=0
 function renderMonat(){const md=monthData(curY,curM),t=todayISO();
  let h=`<div class="mhead"><button onclick="navM(-1)">‹</button><h2>${MON[curM]} ${curY}</h2><button onclick="navM(1)">›</button></div>
  <div class="sum"><div><div class="k">Gearbeitet</div><div class="v">${fmt(md.ist)}</div></div><div><div class="k">Soll</div><div class="v">${fmt(md.soll)}</div></div><div><div class="k">Monat ±</div><div class="v ${cls(md.diff)}">${fmt(md.diff,true)}</div></div>
- <div><div class="k">Mehrzeit gesamt</div><div class="v ${cls(md.saldo)}">${fmt(md.saldo,true)}</div></div><div><div class="k">ZA nutzbar</div><div class="v ${cls(md.za)}">${fmt(md.za,true)}</div></div><div><div class="k">Urlaub</div><div class="v">${fmt(md.url)}</div><div class="small mut">${md.krank} Krankentage</div></div></div>
+ <div><div class="k">Mehrzeit gesamt</div><div class="v ${cls(md.saldo)}">${fmt(md.saldo,true)}</div><div class="small mut">ohne ${num(S.settings.zuschlag)} % Zuschlag</div></div><div><div class="k">ZA nutzbar</div><div class="v ${cls(md.za)}">${fmt(md.za,true)}</div></div><div><div class="k">Urlaub</div><div class="v">${fmt(md.url)}</div><div class="small mut">${md.krank} Krankentage</div></div></div>
  <div class="small mut" style="margin:-4px 0 12px">ZA-Gutschrift diesen Monat: <b class="${cls(md.zam)}">${fmt(md.zam,true)}</b> · Werte ${md.endLabel==='Saldo aktuell'?'bis heute':'zum Monatsende'}</div>
  ${monthDays(curY,curM)[0]<S.settings.start&&S.settings.start<=monthDays(curY,curM).slice(-1)[0]?`<div class="hint">Erfassung ab ${fmtDate(S.settings.start)}. Frühere Tage zählen nicht – ändern unter Einstellungen → „Erfassung ab Datum“.</div>`:''}
  <button onclick="openRange()" style="width:100%;margin-bottom:12px">📅 Zeitraum eintragen (Krankenstand, Urlaub …)</button>
@@ -353,7 +353,7 @@ function renderEinst(){const st=S.settings;const order=[1,2,3,4,5,6,0];
  <div class="card"><h4>Datensicherung</h4><div class="small mut">Die Daten liegen nur auf diesem iPhone. Bitte ab und zu sichern (z. B. in „Dateien“ oder per Mail).<br>Letzte Sicherung: ${S.lastBackup?new Date(S.lastBackup).toLocaleDateString('de-AT'):'noch nie'}</div>
  <div class="btns"><button class="btn-xl b" style="font-size:16px" onclick="exportJSON()">💾 Sichern</button><button class="btn-xl" style="font-size:16px" onclick="$('#impFile').click()">📂 Wiederherstellen</button></div>
  <button onclick="resetAll()" style="width:100%;margin-top:12px;background:none;color:var(--bad)">Alle Daten löschen</button></div>
- <p class="small mut" style="text-align:center">Arbeitszeit · Version 1.3 · funktioniert offline</p>`;
+ <p class="small mut" style="text-align:center">Arbeitszeit · Version 1.4 · funktioniert offline</p>`;
  $('#v-einst').innerHTML=h;
  const setS=(k,v)=>{st[k]=v;firstRun=false;save()};
  $('#sName').onchange=e=>{setS('name',e.target.value.trim()||'Tobias');renderHeader()};
