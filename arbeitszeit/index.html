@@ -201,7 +201,7 @@ function stamp(act){const t=todayISO();const before=S.days[t]?JSON.parse(JSON.st
  else if(act==='gehen'){if(open)open.e=now;d.inPause=false}
  save();undo={t,before};toast(L[act]+' um '+now);render()}
 function toast(txt){$('#toastT').textContent=txt;$('#toast').style.display='flex';clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('#toast').style.display='none';undo=null},6000)}
-$('#toastU').onclick=()=>{if(!undo)return;if(undo.before)S.days[undo.t]=undo.before;else delete S.days[undo.t];save();undo=null;$('#toast').style.display='none';render()};
+$('#toastU').onclick=()=>{if(!undo)return;const m=undo.map||{[undo.t]:undo.before};for(const k in m){if(m[k])S.days[k]=m[k];else delete S.days[k]}save();undo=null;$('#toast').style.display='none';render()};
 
 /* ---------- Ansicht: Heute ---------- */
 function renderHeute(){
@@ -236,7 +236,7 @@ function renderHeute(){
  h+=`<div class="grid2"><div class="card"><div class="k">Mehrzeit (1:1)</div><div class="v ${cls(sal)}">${fmt(sal,true)}</div><div class="small mut">${done?'inkl. heute':'bis gestern'}</div></div>
  <div class="card"><div class="k">Zeitausgleich nutzbar</div><div class="v ${cls(za)}">${fmt(za,true)}</div><div class="small mut">inkl. ${num(st.zuschlag)} % Zuschlag</div></div></div>
  <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><div><div class="k">Resturlaub</div><div class="v">${fmt(u.rest)} h</div></div><div class="small mut" style="text-align:right">${u.year}: ${fmt(u.used)} h genommen<br>${u.krank} Krankenstandstage</div></div>`;
- h+=`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><h4>Heute</h4><button onclick="openEditor('${t}')" style="padding:8px 12px;font-size:14px">✎ Bearbeiten</button></div>`;
+ h+=`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><h4>Heute</h4><div style="display:flex;gap:6px"><button onclick="openRange()" style="padding:8px 12px;font-size:14px">📅 Zeitraum</button><button onclick="openEditor('${t}')" style="padding:8px 12px;font-size:14px">✎ Bearbeiten</button></div></div>`;
  if(c.segs.length)h+=c.segs.map((g,i)=>`<div class="row"><span>Zeitblock ${i+1}</span><span>${g.s} – ${g.e||'läuft'}</span></div>`).join('');
  else h+=`<div class="small mut" style="padding:6px 0">Noch keine Einträge. Für Urlaub, Krankenstand oder vergessene Zeiten auf „Bearbeiten“ tippen.</div>`;
  h+='</div>';
@@ -259,6 +259,7 @@ function renderMonat(){const md=monthData(curY,curM),t=todayISO();
  <div class="sum"><div><div class="k">Gearbeitet</div><div class="v">${fmt(md.ist)}</div></div><div><div class="k">Soll</div><div class="v">${fmt(md.soll)}</div></div><div><div class="k">Monat ±</div><div class="v ${cls(md.diff)}">${fmt(md.diff,true)}</div></div>
  <div><div class="k">Mehrzeit gesamt</div><div class="v ${cls(md.saldo)}">${fmt(md.saldo,true)}</div></div><div><div class="k">ZA nutzbar</div><div class="v ${cls(md.za)}">${fmt(md.za,true)}</div></div><div><div class="k">Urlaub</div><div class="v">${fmt(md.url)}</div><div class="small mut">${md.krank} Krankentage</div></div></div>
  <div class="small mut" style="margin:-4px 0 12px">ZA-Gutschrift diesen Monat: <b class="${cls(md.zam)}">${fmt(md.zam,true)}</b> · Werte ${md.endLabel==='Saldo aktuell'?'bis heute':'zum Monatsende'}</div>
+ <button onclick="openRange()" style="width:100%;margin-bottom:12px">📅 Zeitraum eintragen (Krankenstand, Urlaub …)</button>
  <div class="card list">`;
  for(const{s,c,cnt}of md.rows){const d=parseISO(s),wd=d.getDay();const pre=s<S.settings.start;
   let tags='';if(s===t)tags+='<span class="tag today">heute</span>';if(c.hol)tags+=`<span class="tag h">${esc(c.hol)}</span>`;if(c.urlaub)tags+=`<span class="tag u">Urlaub ${fmt(c.urlaub)}</span>`;if(c.krank)tags+='<span class="tag k">Krank</span>';if(c.za)tags+='<span class="tag z">Zeitausgleich</span>';if(c.openPast)tags+='<span class="tag k">nicht ausgestempelt</span>';if(c.note)tags+=`<span class="tag">📝 ${esc(c.note.slice(0,30))}</span>`;
@@ -301,6 +302,31 @@ function saveEd(){const s=edDay,t=todayISO();const segs=[];let err='';
  save();closeEd();render()}
 function clearDay(){if(confirm('Alle Einträge für diesen Tag löschen?')){delete S.days[edDay];save();closeEd();render()}}
 
+/* ---------- Zeitraum ---------- */
+function openRange(){edDay=null;const t=todayISO();
+ $('#ed').innerHTML=`<h3>Zeitraum eintragen</h3><div class="small mut">Gilt für alle Arbeitstage im Zeitraum (Wochenenden und Feiertage werden übersprungen). Gestempelte Zeiten bleiben erhalten.</div>
+ <label class="f"><span>Art</span><select id="rTyp"><option value="krank">Krankenstand</option><option value="urlaub">Urlaub (ganze Tage)</option><option value="za">Zeitausgleich (ganze Tage)</option><option value="weg">Einträge im Zeitraum entfernen</option></select></label>
+ <div class="grid2"><label class="f"><span>Von</span><input type="date" id="rVon" value="${t}"></label><label class="f"><span>Bis</span><input type="date" id="rBis" value="${t}"></label></div>
+ <label class="f"><span>Notiz (optional)</span><input id="rNote" placeholder="z. B. Krankmeldung abgegeben"></label>
+ <div id="rInfo" class="small mut" style="margin:4px 0 8px"></div>
+ <div class="btns"><button class="btn-xl" style="font-size:16px" onclick="closeEd()">Abbrechen</button><button class="btn-xl b" style="font-size:16px" onclick="saveRange()">Eintragen</button></div>`;
+ const upd=()=>{const r=rangeDays();$('#rInfo').innerHTML=r?`<b>${r.length}</b> Arbeitstag${r.length===1?'':'e'} (${fmt(r.reduce((a,x)=>a+sollOf(x),0))} h Soll)`:'„Bis“ darf nicht vor „Von“ liegen.'};
+ $('#rVon').onchange=()=>{if($('#rBis').value<$('#rVon').value)$('#rBis').value=$('#rVon').value;upd()};$('#rBis').onchange=upd;upd();
+ $('#ov').classList.add('on')}
+function rangeDays(){const a=$('#rVon').value,b=$('#rBis').value;if(!a||!b||b<a)return null;const out=[];
+ for(let x=a;x<=b&&out.length<400;x=addDays(x,1))if(sollOf(x)>0)out.push(x);return out}
+function saveRange(){const days=rangeDays();if(!days){alert('Bitte gültigen Zeitraum wählen.');return}if(!days.length){alert('Im Zeitraum liegt kein Arbeitstag.');return}
+ const typ=$('#rTyp').value,note=$('#rNote').value.trim();
+ if(typ==='weg'&&!confirm(`Krankenstand, Urlaub und Zeitausgleich an ${days.length} Tagen entfernen?`))return;
+ const map={};for(const x of days)map[x]=S.days[x]?JSON.parse(JSON.stringify(S.days[x])):null;
+ for(const x of days){const d=S.days[x]||{segs:[]};
+  if(typ==='weg'){delete d.typ;delete d.urlaubH}
+  else if(typ==='urlaub'){delete d.typ;d.urlaubH=sollOf(x)/60}
+  else{d.typ=typ;delete d.urlaubH}
+  if(note&&typ!=='weg')d.note=note;
+  if(!(d.segs||[]).length&&!d.typ&&!d.urlaubH&&!d.note)delete S.days[x];else S.days[x]=d}
+ save();closeEd();undo={map};const L={krank:'Krankenstand',urlaub:'Urlaub',za:'Zeitausgleich',weg:'Entfernt'};toast(L[typ]+': '+days.length+' Tage');render()}
+
 /* ---------- Einstellungen ---------- */
 function renderEinst(){const st=S.settings;const order=[1,2,3,4,5,6,0];
  const wsum=st.soll.reduce((a,b)=>a+num(b),0);
@@ -323,7 +349,7 @@ function renderEinst(){const st=S.settings;const order=[1,2,3,4,5,6,0];
  <div class="card"><h4>Datensicherung</h4><div class="small mut">Die Daten liegen nur auf diesem iPhone. Bitte ab und zu sichern (z. B. in „Dateien“ oder per Mail).<br>Letzte Sicherung: ${S.lastBackup?new Date(S.lastBackup).toLocaleDateString('de-AT'):'noch nie'}</div>
  <div class="btns"><button class="btn-xl b" style="font-size:16px" onclick="exportJSON()">💾 Sichern</button><button class="btn-xl" style="font-size:16px" onclick="$('#impFile').click()">📂 Wiederherstellen</button></div>
  <button onclick="resetAll()" style="width:100%;margin-top:12px;background:none;color:var(--bad)">Alle Daten löschen</button></div>
- <p class="small mut" style="text-align:center">Arbeitszeit · Version 1.1 · funktioniert offline</p>`;
+ <p class="small mut" style="text-align:center">Arbeitszeit · Version 1.2 · funktioniert offline</p>`;
  $('#v-einst').innerHTML=h;
  const setS=(k,v)=>{st[k]=v;firstRun=false;save()};
  $('#sName').onchange=e=>{setS('name',e.target.value.trim()||'Tobias');renderHeader()};
