@@ -16,4 +16,4 @@ Läuft im Browser ohne Anmeldung, lässt sich am Handy über „Zum Home-Bildsch
 
 ## Weitere Apps
 
-Übersicht: https://halzlkarl-coder.github.io/Darts/apps/ (Würfelpoker, Mandala Designer, Schlag den Papa, Auto-Heft). Ohne Anmeldung, offline nutzbar, alle Daten bleiben auf dem Gerät.
+Übersicht aller Apps: https://halzlkarl-coder.github.io/
