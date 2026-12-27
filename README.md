@@ -13,3 +13,7 @@ Spiele für eine echte Dartscheibe – man wirft auf die Scheibe und tippt die T
 Mit Spielerprofilen (Schnellauswahl in allen Spielen, gemeinsame Statistik) und optionaler Sprachansage.
 
 Läuft im Browser ohne Anmeldung, lässt sich am Handy über „Zum Home-Bildschirm“ als App ablegen und funktioniert danach auch offline. Spielstände und Statistik bleiben nur auf dem jeweiligen Gerät.
+
+## Weitere Apps
+
+Übersicht: https://halzlkarl-coder.github.io/Darts/apps/ (Würfelpoker, Mandala Designer, Schlag den Papa, Auto-Heft). Ohne Anmeldung, offline nutzbar, alle Daten bleiben auf dem Gerät.

@@ -1,0 +1,38 @@
+{
+ "id": "./",
+ "name": "Auto-Heft",
+ "short_name": "Auto-Heft",
+ "description": "Service, Pickerl, Reifen, Tanken und Kosten für jedes Auto.",
+ "lang": "de",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#2a2e32",
+ "theme_color": "#2a2e32",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

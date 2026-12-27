@@ -1,0 +1,1 @@
+polygon-clipping 0.15.7 von Mike Fogel, MIT-Lizenz, https://github.com/mfogel/polygon-clipping

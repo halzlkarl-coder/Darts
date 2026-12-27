@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Schlag den Papa</title>
+<meta name="theme-color" content="#17131c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Schlag den Papa">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="Familien-Spielshow mit zehn Duellen, Anzeigetafel und Stoppuhr.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<style>
+@font-face{font-family:'Rubik';font-weight:500;font-display:swap;src:url(r500.woff2)}@font-face{font-family:'Rubik';font-weight:700;font-display:swap;src:url(r700.woff2)}@font-face{font-family:'Rubik';font-weight:900;font-display:swap;src:url(r900.woff2)}
+:root{--z1:#fff;--z2:#17131c;--z3:#5f5868;--z4:#d9d4df;--z5:#f4f1f7}@media(prefers-color-scheme:dark){:root{--z1:#15131a;--z2:#f7f4fa;--z3:#bdb5c8;--z4:#443d50;--z5:#241f2d}}
+:root{color-scheme:light dark;--bg:var(--z1);--ink:var(--z2);--mut:var(--z3);--line:var(--z4);--alt:var(--z5);--p:#d92b24;--t:#1446c8;--y:#ffe04a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Rubik,"Arial Rounded MT Bold","Segoe UI",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-action:manipulation;min-height:46px;border-radius:12px;padding:8px 18px;font-weight:700;background:var(--alt);box-shadow:inset 0 0 0 1px var(--line)}button[disabled]{opacity:.4;cursor:default}
+:focus-visible{outline:4px solid var(--y);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0}h1{font-size:clamp(34px,7vw,52px);line-height:1.02;font-weight:900}h2{font-size:clamp(28px,4.5vw,40px);line-height:1.05;font-weight:900}h3{font-size:20px;font-weight:700}
+.y{background:var(--y);color:#17131c;box-shadow:none}.p{background:var(--p);color:#fff;box-shadow:none}.t{background:var(--t);color:#fff;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mut{color:var(--mut);font-size:15px}
+.w{max-width:1000px;margin:auto;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.board{display:grid;grid-template-columns:1fr 1fr;color:#fff;position:relative;padding-top:env(safe-area-inset-top,0px);background:linear-gradient(90deg,var(--p) 50%,var(--t) 50%)}
+.board>div{padding:14px 12px 24px;text-align:center}.board b{display:block;font-weight:900;font-size:clamp(84px,19vw,190px);line-height:.92;font-variant-numeric:tabular-nums}
+.board span{display:block;font-weight:700;font-size:clamp(18px,3vw,30px);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board small{font-size:15px;font-weight:500}
+.board i{position:absolute;left:50%;bottom:0;transform:translate(-50%,55%) rotate(-4deg);z-index:1;background:var(--y);color:#17131c;font-style:normal;font-weight:900;font-size:clamp(17px,2.6vw,26px);padding:6px 14px;border-radius:10px;white-space:nowrap}
+.trk{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}.trk button{padding:0;min-height:44px;border-radius:8px;font-weight:900;font-size:17px}.trk .cur{outline:4px solid var(--y);outline-offset:0;color:var(--ink)}
+.duel{display:grid;gap:18px}.steps{padding:0 0 0 22px;display:grid;gap:7px;max-width:64ch}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 26px}.meta b{display:block;font-size:15px;color:var(--mut);font-weight:500}
+.win{display:grid;grid-template-columns:1fr 1fr;gap:10px}.win button{min-height:76px;font-size:clamp(18px,3vw,26px);font-weight:900;line-height:1.1}
+.tool{background:var(--alt);border-radius:16px;padding:18px;display:grid;gap:14px;justify-items:center;text-align:center}.tool:empty{display:none}
+.clock{font-size:clamp(56px,12vw,104px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}.two .clock{font-size:clamp(38px,8vw,72px)}.two>div{display:grid;gap:8px}
+.tool .q{font-size:clamp(21px,3.4vw,30px);font-weight:700;line-height:1.2;max-width:26ch}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.pool button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 12px}.pool i{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:900;box-shadow:inset 0 0 0 2px var(--line)}.pool .on{background:var(--ink);color:var(--bg)}.pool .on i{background:var(--y);color:#17131c;box-shadow:none}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.f label{font-size:15px;color:var(--mut)}input{display:block;width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:6px 12px;font-size:18px}
+.hero{color:#fff;background:linear-gradient(100deg,var(--p) 50%,var(--t) 50.2%);padding:calc(30px + env(safe-area-inset-top,0px)) 16px 34px;text-align:center}.hero p{font-size:19px;margin-top:8px}
+.need{columns:2 190px;padding-left:20px}.need li{break-inside:avoid;margin-bottom:4px}
+.end{color:#fff;min-height:62vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:40px 16px;position:relative;overflow:hidden}.end>:not(s){z-index:1}.end h1{font-size:clamp(46px,11vw,120px)}.end .sc{font-size:clamp(28px,6vw,56px);font-weight:900;background:var(--y);color:#17131c;border-radius:14px;padding:4px 22px;transform:rotate(-3deg)}
+.end s{position:absolute;top:-24px;width:12px;height:20px;animation:fall linear infinite}@keyframes fall{to{transform:translateY(90vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.end s{display:none}}
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#17131c;color:#fff}
+.rx{height:100%;display:grid;grid-template-columns:1fr auto 1fr;touch-action:none;user-select:none;-webkit-user-select:none}.rx button{border-radius:0;font-size:clamp(26px,6vw,60px);font-weight:900;height:100%;padding:4px;box-shadow:none}.rx b{display:block;font-size:2em;line-height:1}
+.rx div{width:clamp(110px,24vw,280px);display:grid;place-content:center;gap:16px;text-align:center;font-weight:900;font-size:clamp(20px,4vw,40px);line-height:1.1;padding:8px}.rx .go{background:var(--y);color:#17131c}.rx div button{height:auto;font-size:18px;border-radius:12px;padding:10px;color:var(--ink)}
+</style>
+<div id="app"></div><dialog id="dlg"></dialog>
+<script src="lokal.js" data-app="schlag-den-papa" data-name="Schlag-den-Papa"></script>
+<script>
+{
+const $=i=>document.getElementById(i),app=$('app'),dlg=$('dlg'),KEY='papa1',esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rnd=a=>a[Math.floor(Math.random()*a.length)];
+/* n Name, m Material, s Ablauf, k Kinder-Vorteil, w Werkzeug */
+const G=[
+{id:'korb',n:'Papierkorb-Profi',m:['20 Blatt Altpapier','Papierkorb oder großer Topf'],s:['Jeder knüllt 10 Papierkugeln.','Abwurflinie 3 Meter vor dem Korb.','Abwechselnd werfen. Wer öfter trifft, gewinnt.'],k:'Das Kind wirft aus 2 Metern.'},
+{id:'socken',n:'Socken-Chaos',m:['20 Paar Socken'],s:['Je 10 Paar Socken gut durchmischen, für jeden ein Haufen.','Beide starten gleichzeitig und bilden Paare.','Wer zuerst alle 10 richtigen Paare hat, gewinnt.'],k:'Das Kind bekommt nur 8 Paare.',w:'stop'},
+{id:'flieger',n:'Papierflieger',m:['Papier'],s:['3 Minuten Zeit zum Falten.','Jeder wirft dreimal von derselben Linie.','Der weiteste Flug zählt, gemessen bis zur Landung.'],k:'Beim Falten darf das Team helfen.',w:180},
+{id:'blind',n:'Blindstopper',m:['Nur dieses Gerät'],s:['Die App nennt eine Zeit.','Start drücken, im Kopf mitzählen, Stopp drücken. Die Uhr bleibt versteckt.','Wer näher dran ist, gewinnt.'],k:'Das Kind darf laut mitzählen.',w:'blind'},
+{id:'gewicht',n:'Gewicht schätzen',m:['Küchenwaage','5 Sachen aus der Küche'],s:['Jemand, der gerade nicht antritt, sucht 5 Sachen aus.','Beide nehmen jede Sache in die Hand und schreiben ihre Schätzung geheim auf.','Dann wird gewogen. Pro Sache ein Punkt für die nähere Schätzung.'],k:'Das Kind darf vorher ein Packerl Butter als Vergleich halten.'},
+{id:'quiz',n:'Schätzfragen',m:['Papier und 2 Stifte'],s:['Die App stellt eine Frage. Beide schreiben ihre Zahl geheim auf.','Auflösen und schauen, wer näher ist.','Wer zuerst 3 Fragen gewinnt, holt das Duell.'],k:'Das Kind darf sich mit einem Erwachsenen beraten.',w:'quiz'},
+{id:'laut',n:'Geräusche raten',m:['5 Sachen, die Geräusche machen'],s:['Beide drehen sich um. Jemand anderer macht ein Geräusch, etwa Reißverschluss, Schlüssel oder Pfeffermühle.','Wer es zuerst errät, bekommt den Punkt. Wer falsch rät, setzt aus.','Bei 3 Punkten ist Schluss.'],k:'Das Kind darf zweimal raten.'},
+{id:'becher',n:'Becherpyramide',m:['20 Plastikbecher'],s:['Jeder hat 10 Becher in einem Stapel.','Pyramide mit 4 Bechern unten bauen, dann wieder zu einem Stapel abbauen.','Umgefallen? Neu aufstellen und weitermachen. Der Schnellere gewinnt.'],k:'Das Kind baut mit 6 Bechern.',w:'stop'},
+{id:'reakt',n:'Schnelle Finger',m:['Nur dieses Gerät'],s:['Gerät zwischen euch legen, jeder auf seine Seite.','Sobald es in der Mitte gelb wird, tippen.','Zu früh getippt gibt dem anderen den Punkt. Wer zuerst 3 hat, gewinnt.'],k:'Papa spielt mit der schwächeren Hand.',w:'reakt'},
+{id:'muenz',n:'Münzturm',m:['Viele Münzen'],s:['Eine Minute Zeit, nur eine Hand.','Münzen einzeln zu einem Turm stapeln.','Der höhere Turm gewinnt. Er muss am Ende noch 3 Sekunden stehen.'],k:'Das Kind darf beide Hände nehmen.',w:60},
+{id:'kim',n:'Adlerauge',m:['15 kleine Sachen','Geschirrtuch','Papier und 2 Stifte'],s:['Jemand anderer legt 15 Sachen auf den Tisch.','30 Sekunden anschauen, dann kommt das Tuch drüber.','Beide schreiben auf, was sie noch wissen. Mehr richtige Sachen gewinnen.'],k:'Das Kind schaut 10 Sekunden länger.',w:30},
+{id:'storch',n:'Storchenbein',m:['Freier Platz am Teppich'],s:['Beide stellen sich auf ein Bein, Augen zu, genug Abstand zu Möbeln.','Wer hüpft, absetzt oder schaut, ist draußen.','Wer länger steht, gewinnt.'],k:'Das Kind darf die Augen offen lassen.',w:'stop'},
+{id:'halm',n:'Strohhalm-Staubsauger',m:['2 Strohhalme','4 Teller','30 Papierschnipsel'],s:['Je 15 Schnipsel liegen auf einem Teller.','Mit dem Strohhalm ansaugen und auf den zweiten Teller legen, ohne Hände.','Wer zuerst fertig ist, gewinnt.'],k:'Das Kind hat nur 10 Schnipsel.',w:'stop'},
+{id:'flip',n:'Flaschen-Flip',m:['Plastikflasche, ein Drittel voll'],s:['Flasche hochwerfen, sie soll nach einer Drehung wieder stehen.','Abwechselnd werfen, jeder 10-mal.','Wer öfter steht, gewinnt. Bei Gleichstand geht es Wurf um Wurf weiter.'],k:'Das Kind hat 13 Würfe.'},
+{id:'wort',n:'Wörter-Pingpong',m:['Nur dieses Gerät'],s:['Die App gibt ein Thema vor.','Abwechselnd ein passendes Wort sagen, keines doppelt.','Wer länger als 5 Sekunden braucht, verliert die Runde. Zwei gewonnene Runden holen das Duell.'],k:'Das Kind hat 10 Sekunden.',w:'wort'}];
+const by=id=>G.find(g=>g.id===id);
+const Q=[['Wie hoch ist der Großglockner in Metern?','3.798 Meter'],['Wie viele Tasten hat ein normales Klavier?','88 Tasten'],['Wie viele Kilometer lang ist ein Marathon?','42,195 Kilometer'],['Wie viele Knochen hat ein erwachsener Mensch?','206 Knochen'],['Wie viele Minuten hat ein Tag?','1.440 Minuten'],['Wie viele Kilometer ist der Mond im Schnitt von der Erde entfernt?','rund 384.400 Kilometer'],['Wie viele Stufen führen auf den Südturm des Stephansdoms?','343 Stufen'],['Wie hoch ist das Wiener Riesenrad in Metern?','rund 65 Meter'],['Wie viele Kilometer misst der Umfang der Erde am Äquator?','rund 40.075 Kilometer'],['Wie hoch ist der Eiffelturm mit Antenne in Metern?','330 Meter'],['In welchem Jahr betrat der erste Mensch den Mond?','1969'],['Wie viele Sekunden hat eine Stunde?','3.600 Sekunden'],['Wie hoch ist der Mount Everest in Metern?','rund 8.849 Meter']];
+const T=['Tiere auf dem Bauernhof','Sachen im Kühlschrank','Orte in Niederösterreich','Automarken','Sachen, die rund sind','Mehlspeisen','Berufe','Filme und Serien','Sachen, die man in den Urlaub mitnimmt','Tiere im Meer','Werkzeuge','Vornamen mit M','Sachen, die laut sind','Musikinstrumente','Länder in Europa'];
+const DEF={ph:'start',papa:'Papa',team:'Team Familie',mem:['','','',''],list:G.slice(0,10).map(g=>g.id),res:[],cur:0,seen:[]};
+let S={...DEF},ivs=[],ac=null;
+const read=()=>localStorage.getItem(KEY),write=s=>localStorage.setItem(KEY,s);
+const save=()=>{try{write(JSON.stringify(S))}catch(e){}};
+const beep=(f=880,d=.15)=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const jingle=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.4),i*130));
+const stopAll=()=>{ivs.forEach(clearInterval);ivs=[]};
+const every=(fn,ms)=>{const i=setInterval(fn,ms);ivs.push(i);return i};
+const N=()=>S.list.length,sum=()=>N()*(N()+1)/2,pts=w=>S.list.reduce((a,_,i)=>a+(S.res[i]===w?i+1:0),0),goal=()=>Math.floor(sum()/2)+1;
+const winner=()=>pts('p')>=goal()?'p':pts('t')>=goal()?'t':null,allDone=()=>S.list.every((_,i)=>S.res[i]);
+const mem=()=>S.mem.map(x=>x.trim()).filter(Boolean);
+const nm=w=>esc(w==='p'?S.papa.trim()||'Papa':S.team.trim()||'Team Familie');
+
+function render(){stopAll();({start:vStart,play:vPlay,end:vEnd})[S.ph]();save()}
+function need(){return[...new Set(S.list.flatMap(id=>by(id).m).filter(x=>!x.startsWith('Nur')))]}
+function vStart(){
+  app.innerHTML=`<header class="hero"><h1>Schlag den Papa</h1><p>Einer gegen alle. Wer holt sich den Abend?</p></header>
+  <div class="w"><section class="row" style="display:grid;gap:12px"><h2>Wer tritt an?</h2><div class="f"><label>Der Herausgeforderte<input id="papa" maxlength="16" value="${esc(S.papa)}"></label><label>Name vom Team<input id="team" maxlength="18" value="${esc(S.team)}"></label></div>
+  <div class="f">${S.mem.map((m,i)=>`<label>Im Team ${i+1}<input id="m${i}" maxlength="16" value="${esc(m)}" placeholder="Name"></label>`).join('')}</div><p class="mut">Die App wechselt beim Team reihum durch. Leere Felder sind in Ordnung.</p></section>
+  <section style="display:grid;gap:12px"><h2>Welche Duelle?</h2><p>Die Nummer ist die Reihenfolge und zugleich der Punktewert. Zum Umsortieren abwählen und neu antippen.</p>
+  <div class="pool">${G.map(g=>{const n=S.list.indexOf(g.id);return`<button data-a="pick" data-v="${g.id}" class="${n>=0?'on':''}" aria-pressed="${n>=0}"><i>${n>=0?n+1:''}</i>${g.n}</button>`}).join('')}</div></section>
+  <section style="display:grid;gap:10px"><h2>Herrichten</h2>${need().length?`<ul class="need">${need().map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p>Für diese Duelle braucht ihr nur dieses Gerät.</p>'}</section>
+  <button class="y" style="min-height:70px;font-size:24px;font-weight:900" data-a="go"${N()<3?' disabled':''}>${N()<3?'Mindestens 3 Duelle wählen':S.res.some(Boolean)?'Weiterspielen':`Los geht’s: ${N()} Duelle, ${goal()} Punkte zum Sieg`}</button>
+  ${S.res.some(Boolean)?'<button data-a="reset">Punkte löschen und neu beginnen</button>':''}</div>`}
+function vPlay(){
+  const c=S.cur,g=by(S.list[c]),r=S.res[c],M=mem(),P=pts('p'),Z=pts('t'),w=winner(),f=x=>goal()-x;
+  const who=M.length?esc(M[c%M.length]):'Macht euch aus, wer dran ist';
+  app.innerHTML=`<header class="board" style="margin-bottom:12px"><div><span>${nm('p')}</span><b>${P}</b><small>${w?w==='p'?'hat gewonnen':'':`noch ${f(P)} zum Sieg`}</small></div><div><span>${nm('t')}</span><b>${Z}</b><small>${w?w==='t'?'hat gewonnen':'':`noch ${f(Z)} zum Sieg`}</small></div><i>${c+1} ${c?'Punkte':'Punkt'}</i></header>
+  <div class="w"><nav class="trk" aria-label="Duelle">${S.list.map((id,i)=>`<button data-a="to" data-v="${i}" aria-label="Duell ${i+1}: ${by(id).n}" class="${S.res[i]||''}${i===c?' cur':''}"${i===c?' aria-current="step"':''} style="${S.res[i]?'color:#fff':''}">${i+1}</button>`).join('')}</nav>
+  <section class="duel"><h2>${g.n}</h2><ol class="steps">${g.s.map(x=>`<li>${x}</li>`).join('')}</ol>
+  <div class="meta"><div><b>Es treten an</b>${nm('p')} gegen ${who}</div><div><b>Ihr braucht</b>${g.m.join(', ')}</div><div><b>Wenn ein Kind antritt</b>${g.k}</div></div>
+  <div class="tool" id="tool"></div>
+  <div><h3 style="margin-bottom:8px">${r?`Gewonnen hat ${nm(r)}. Vertippt?`:'Wer hat gewonnen?'}</h3><div class="win"><button class="p" data-a="won" data-v="p">${nm('p')}</button><button class="t" data-a="won" data-v="t">${nm('t')}</button></div></div>
+  <div class="row">${r?'<button data-a="won" data-v="">Ergebnis löschen</button>':''}${w?'<button class="y" data-a="end">Zur Siegerehrung</button>':''}<button data-a="setup">Einstellungen</button></div></section></div>`;
+  tool(g)}
+function vEnd(){
+  const w=winner()||(pts('p')>pts('t')?'p':pts('t')>pts('p')?'t':null),open=S.list.some((_,i)=>!S.res[i]);
+  const cf=['#ffe04a','#fff','#ff9d2e','#3ddc97'];
+  app.innerHTML=`<header class="end ${w||''}" style="${w?'':'background:#17131c'}">${[...Array(36)].map((_,i)=>`<s style="left:${(i*37)%100}%;background:${cf[i%4]};animation-duration:${3+(i*7)%5}s;animation-delay:-${(i*13)%7}s"></s>`).join('')}
+  <h1>${w==='p'?nm('p')+' bleibt ungeschlagen!':w?nm('p')+' ist geschlagen!':'Gleichstand!'}</h1><div class="sc">${pts('p')} : ${pts('t')}</div><p style="font-size:20px">${w==='p'?'Das Team darf sich bis zum nächsten Mal ärgern.':w?`Der Abend gehört ${mem().length?esc(mem().join(', ')):nm('t')}.`:'Stechen mit Schere, Stein, Papier: Wer zuerst 3 hat, gewinnt.'}</p></header>
+  <div class="w"><section><h2 style="margin-bottom:10px">So ist es gelaufen</h2>${S.list.map((id,i)=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap"><b style="width:28px;font-weight:900">${i+1}</b><span style="flex:1">${by(id).n}</span><span class="${S.res[i]||''}" style="border-radius:8px;padding:3px 12px;font-weight:700">${S.res[i]?nm(S.res[i]):'nicht gespielt'}</span></div>`).join('')}</section>
+  <div class="row">${open?'<button class="y" data-a="more">Zum Spaß weiterspielen</button>':'<button data-a="more">Zurück zu den Duellen</button>'}<button data-a="reset">Neues Spiel</button></div></div>`}
+
+/* Werkzeuge */
+const fmt=ms=>(ms/1000).toFixed(1).replace('.',',');
+function tool(g){const el=$('tool'),w=g.w;if(!w)return;
+  if(typeof w==='number'){let left=w,end=0,iv=0;const show=()=>{const s=Math.ceil(left);$('ck').textContent=s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s};
+    el.innerHTML=`<div class="clock" id="ck" role="timer"></div><div class="row"><button class="y" id="k1">Start</button><button id="k2">Zurücksetzen</button></div>`;show();
+    const halt=()=>{clearInterval(iv);iv=0;$('k1').textContent='Start'};
+    $('k1').onclick=()=>{if(iv)return halt();if(left<=0)left=w;beep(660);end=Date.now()+left*1000;$('k1').textContent='Pause';let o=Math.ceil(left);iv=every(()=>{left=Math.max(0,(end-Date.now())/1000);const s=Math.ceil(left);if(s!==o&&s<=3&&s>0)beep(700);o=s;show();if(!left){halt();beep(440,1);$('ck').textContent='Aus!'}},100)};
+    $('k2').onclick=()=>{halt();left=w;show()}}
+  if(w==='stop'){const z={p:{t:0,s:0},t:{t:0,s:0}};el.innerHTML=`<button class="y" id="kb">Beide starten</button><div class="two">${['p','t'].map(x=>`<div><div class="clock" id="c${x}">0,0</div><button class="${x}" id="k${x}">${nm(x)}: Start</button></div>`).join('')}</div><button id="kr">Zurücksetzen</button>`;
+    const lab=x=>$('k'+x).innerHTML=nm(x)+(z[x].s?': Stopp':': Start');
+    const tog=x=>{const a=z[x];if(a.s){a.t+=Date.now()-a.s;a.s=0;beep(520)}else a.s=Date.now();lab(x)};
+    $('kp').onclick=()=>tog('p');$('kt').onclick=()=>tog('t');$('kb').onclick=()=>{beep(880,.3);for(const x of'pt'){z[x]={t:0,s:Date.now()};lab(x)}};
+    $('kr').onclick=()=>{for(const x of'pt'){z[x]={t:0,s:0};lab(x)}};
+    every(()=>{for(const x of'pt')$('c'+x).textContent=fmt(z[x].t+(z[x].s?Date.now()-z[x].s:0))},100)}
+  if(w==='blind'){let goalS,z,run;const neu=()=>{goalS=8+Math.floor(Math.random()*15);z={};run=0;draw()};
+    const draw=()=>{const x=z.p==null?'p':z.t==null?'t':null;
+      el.innerHTML=`<p class="q">Stoppt bei genau</p><div class="clock">${goalS} s</div>`+(x?`<button class="${x}" id="bs" style="min-height:90px;min-width:min(320px,100%);font-size:26px">${nm(x)}: ${run?'Stopp':'Start'}</button><p class="mut">${x==='t'&&!run?nm('p')+' ist fertig, das Ergebnis bleibt noch geheim.':'Die Uhr läuft unsichtbar.'}</p>`:
+      `<div class="two">${['p','t'].map(y=>`<div><b>${nm(y)}</b><div class="clock">${(z[y]/1000).toFixed(2).replace('.',',')}</div><span>${(Math.abs(z[y]/1000-goalS)).toFixed(2).replace('.',',')} s daneben</span></div>`).join('')}</div><button id="bn">Noch einmal</button>`);
+      if(x)$('bs').onclick=()=>{if(!run){run=performance.now();beep(660)}else{z[x]=performance.now()-run;run=0;beep(520);if(x==='t')setTimeout(jingle,200)}draw()};else $('bn').onclick=neu};neu()}
+  if(w==='quiz'){let a={p:0,t:0},q,op;const next=()=>{let f=Q.map((_,i)=>i).filter(i=>!S.seen.includes(i));if(!f.length){S.seen=[];f=Q.map((_,i)=>i)}q=rnd(f);S.seen.push(q);op=false;save();draw()};
+    const draw=()=>{const e=a.p===3?'p':a.t===3?'t':null;el.innerHTML=`<div class="row"><b>${nm('p')} ${a.p} : ${a.t} ${nm('t')}</b></div>`+(e?`<p class="q">${nm(e)} gewinnt die Schätzfragen!</p><button id="qn">Neu starten</button>`:`<p class="q">${Q[q][0]}</p>`+(op?`<p class="q" style="background:var(--y);color:#17131c;border-radius:10px;padding:6px 16px">${Q[q][1]}</p><p>Wer war näher dran?</p><div class="row"><button class="p" id="qp">${nm('p')}</button><button class="t" id="qt">${nm('t')}</button><button id="qx">Beide gleich</button></div>`:'<div class="row"><button class="y" id="qo">Auflösen</button><button id="qx">Andere Frage</button></div>'));
+      if(e){jingle();$('qn').onclick=()=>{a={p:0,t:0};next()};return}
+      $('qx').onclick=next;if(op){for(const x of'pt')$('q'+x).onclick=()=>{a[x]++;a[x]===3?draw():next()}}else $('qo').onclick=()=>{op=true;draw()}};next()}
+  if(w==='wort'){let iv=0,o='';const neu=()=>{let x;do x=rnd(T);while(x===o);o=x;$('wt').textContent=x};el.innerHTML=`<p class="q" id="wt"></p><div class="clock" id="wc">5</div><div class="row"><button class="y" id="wg">Nächster ist dran</button><button id="wn">Anderes Thema</button></div><p class="mut">Nach jedem Wort antippen, dann laufen die 5 Sekunden neu.</p>`;neu();
+    $('wg').onclick=()=>{clearInterval(iv);const e=Date.now()+5000;$('wc').textContent=5;iv=every(()=>{const s=Math.ceil((e-Date.now())/1000);$('wc').textContent=s>0?s:'Aus!';if(s<=0){clearInterval(iv);beep(330,.8)}},100)};$('wn').onclick=()=>{clearInterval(iv);$('wc').textContent=5;neu()}}
+  if(w==='reakt'){el.innerHTML='<p class="q">Gerät quer in die Mitte legen</p><button class="y" id="rs" style="min-height:64px;font-size:22px">Spiel öffnen</button>';$('rs').onclick=react}}
+let rt=0;
+function react(){let a={p:0,t:0},st='wait';
+  dlg.innerHTML=`<div class="rx"><button class="p" id="rp"></button><div id="rm"></div><button class="t" id="rt"></button></div>`;dlg.showModal();
+  const sc=()=>{for(const x of'pt')$('r'+x).innerHTML=`${nm(x)}<b>${a[x]}</b>`},mid=(h,go)=>{$('rm').innerHTML=h;$('rm').className=go?'go':''};
+  const arm=()=>{st='arm';mid('Warten …');clearTimeout(rt);rt=setTimeout(()=>{st='go';mid('JETZT!',true);beep(1000,.2)},1800+Math.random()*4200)};
+  const pt=(x,why)=>{clearTimeout(rt);a[x]++;sc();const e=a[x]===3;st='wait';mid(`${why}${e?`<br>${nm(x)} gewinnt!`:''}<button class="y" id="rn">${e?'Fertig':'Weiter'}</button>`);if(e)jingle();$('rn').onclick=()=>e?dlg.close():arm()};
+  const hit=x=>{if(st==='go')pt(x,'Punkt für '+nm(x));else if(st==='arm')pt(x==='p'?'t':'p',nm(x)+' war zu früh!')};
+  $('rp').onpointerdown=()=>hit('p');$('rt').onpointerdown=()=>hit('t');sc();mid('Bereit?<button class="y" id="rn">Start</button><button id="rc">Schließen</button>');$('rn').onclick=arm;$('rc').onclick=()=>dlg.close()}
+dlg.addEventListener('close',()=>{clearTimeout(rt);dlg.innerHTML=''});
+
+const top0=()=>scrollTo(0,0);
+const A={
+  pick(v){S.list=S.list.includes(v)?S.list.filter(x=>x!==v):[...S.list,v];S.res=[];S.cur=0;const y=scrollY;render();scrollTo(0,y)},
+  go(){S.ph='play';const n=S.list.findIndex((_,i)=>!S.res[i]);S.cur=n<0?0:n;render();top0()},
+  to(v){S.cur=+v;render()},
+  won(v){const before=winner(),i=S.cur;S.res[i]=v||null;if(!v)return render();beep(v==='p'?440:660,.3);const w=winner();
+    if((w&&!before)||allDone()){S.ph='end';render();jingle();return top0()}
+    let n=S.list.findIndex((_,k)=>k>i&&!S.res[k]);if(n<0)n=S.list.findIndex((_,k)=>!S.res[k]);S.cur=n;render();top0()},
+  end(){S.ph='end';render();top0()},
+  more(){S.ph='play';const n=S.list.findIndex((_,i)=>!S.res[i]);if(n>=0)S.cur=n;render();top0()},
+  setup(){S.ph='start';render();top0()},
+  reset(v,b){if(!b.dataset.ok&&S.ph==='start'){b.dataset.ok=1;b.textContent='Wirklich löschen?';return}S.res=[];S.cur=0;S.ph='start';render();top0()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
+app.addEventListener('input',e=>{const i=e.target.id;if(i==='papa'||i==='team')S[i]=e.target.value;else if(/^m\d$/.test(i))S.mem[+i[1]]=e.target.value;save()});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const boot=h=>{let d=h&&h.list?h:null;if(!d)try{d=JSON.parse(read())}catch(e){}if(d&&Array.isArray(d.list))S={...DEF,...d,list:d.list.filter(by)};render()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

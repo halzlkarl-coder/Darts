@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Auto-Heft</title>
+<meta name="theme-color" content="#2a2e32">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Auto-Heft">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="Service, Pickerl, Reifen, Tanken und Kosten für jedes Auto.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<style>
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(barlow-500.woff2)}@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(barlow-600.woff2)}@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(barlow-700.woff2)}@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(barlow-condensed-600.woff2)}@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(barlow-condensed-700.woff2)}
+:root{--z1:#f2f2ef;--z2:#fff;--z3:#1b1e20;--z4:#5b6165;--z5:#d6d7d3;--z6:#b00d27}@media(prefers-color-scheme:dark){:root{--z1:#17191b;--z2:#222629;--z3:#f1f2f2;--z4:#adb4b8;--z5:#3b4145;--z6:#ff8a98}}
+:root{color-scheme:light dark;--bg:var(--z1);--pan:var(--z2);--ink:var(--z3);--mut:var(--z4);--line:var(--z5);--red:#c8102e;--rt:var(--z6);--yel:#f4b90a;--road:#2a2e32}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{border:0;cursor:pointer;min-height:44px;border-radius:9px;padding:8px 16px;font-weight:700;background:none;box-shadow:inset 0 0 0 1.5px var(--line);touch-action:manipulation}button[disabled]{opacity:.45}
+.pri{background:var(--red);color:#fff;box-shadow:none}:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1,h2,p{margin:0}h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05}h1{font-size:36px}h2{font-size:28px}
+.w{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}.mut{color:var(--mut);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--road);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 0 24px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px 0 16px}.tabs button{flex:none;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff55}.tabs .on{background:#fff;color:#1b1e20}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(128px,35vw,190px);gap:18px;align-items:center}
+.plate{display:inline-flex;max-width:100%;background:#fff;color:#111;border-radius:7px;overflow:hidden;box-shadow:0 0 0 2px #0006;padding:0;min-height:0;font:700 clamp(25px,6.6vw,46px)/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.03em}
+.plate i{background:#1a45a8;color:#fff;font:700 14px/1 Barlow,sans-serif;display:grid;place-items:end center;padding:6px 5px;font-style:normal}.plate b{border-block:4px solid var(--red);padding:9px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero p{color:#d3d7da;margin-top:8px}.km{background:none;color:#fff;padding:0;box-shadow:none;text-align:left;margin-top:8px;font-weight:600}.km .num{font-size:30px;margin-right:4px}.km u{text-underline-offset:3px}
+#pk{width:100%;display:block;cursor:pointer;background:none;box-shadow:none;padding:0;border-radius:14px;height:auto}#pk svg{display:block;width:100%}
+main section{padding:26px 0 4px}.due{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
+.due>button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;background:var(--pan);padding:13px 16px;font-weight:500;align-content:start}.due b{font-size:18px}.due .st{grid-row:1;grid-column:2;font-weight:700;border-radius:6px;padding:2px 9px;font-size:15px;align-self:start;background:var(--bg)}.due .s1 .st{background:var(--yel);color:#1b1e20}.due .s2 .st{background:var(--red);color:#fff}.due span:last-child{grid-column:1/-1;color:var(--mut);font-size:15px}
+.log{margin-top:12px;background:var(--pan);border-radius:12px;padding:0 16px}.log>button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;text-align:left;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;font-weight:500}.log>button:last-child{border:0}.log b{font-weight:700}.log .c{font-weight:700;white-space:nowrap}.log small{grid-column:1/-1;font-size:15px;color:var(--mut)}
+.cost{margin-top:12px;display:grid;gap:8px}.cost div{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center}.cost i{display:block;height:24px;background:var(--red);border-radius:4px;min-width:3px}.cost small{grid-column:2/-1;margin-top:-6px;font-size:15px;color:var(--mut)}.tk dd{font-size:20px;line-height:1.2}.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;color:var(--ink)}.ck input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--red)}.info{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 22px}.info dt{font-size:14px;color:var(--mut)}.info dd{margin:0;font-weight:600;overflow-wrap:anywhere}dl{margin:0}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:9px;background:var(--pan);padding:8px 11px;font-size:16px}label{display:grid;gap:3px;font-size:15px;color:var(--mut)}label>*{color:var(--ink)}
+dialog{border:0;border-radius:16px;padding:20px 16px;width:min(560px,calc(100% - 16px));max-height:92%;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#000a}form,.dl{display:grid;gap:13px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:6px 12px}.chips .on{background:var(--ink);color:var(--bg);box-shadow:none}.box[hidden]{display:none}.box{background:var(--pan);border-radius:10px;padding:12px;display:grid;gap:10px}
+.ph{display:flex;flex-wrap:wrap;gap:8px}.ph img{width:88px;height:88px;object-fit:cover;border-radius:8px;display:block}.ph a{display:block}.ph div{display:grid;gap:4px;justify-items:center}.ph button{min-height:36px;font-size:14px;padding:4px 9px}
+#msg{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;max-width:90%;width:max-content;z-index:9}
+</style>
+<header><div class="w"><h1 style="font-size:24px;margin-bottom:10px">Auto-Heft</h1><div class="tabs" id="tabs"></div><div id="hero"></div></div></header>
+<main class="w" id="main" style="padding-bottom:48px"><section><p id="wait">Dein Auto-Heft wird geladen …</p></section></main>
+<dialog id="dlg"></dialog><div id="msg" role="status" hidden></div>
+<script src="lokal.js" data-app="auto-heft" data-name="Auto-Heft"></script>
+<script>
+{
+const $=i=>document.getElementById(i),dlg=$('dlg'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const MON=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const ART=['Service','Reparatur','Pickerl','Reifen','Versicherung','Sonstiges'];
+const INFO=[['ez','Erstzulassung'],['motor','Motor'],['fin','Fahrgestellnummer'],['oel','Motoröl'],['rs','Sommerreifen'],['rw','Winterreifen'],['druck','Reifendruck'],['lager','Reifen gelagert bei'],['werk','Werkstatt'],['vers','Versicherung'],['notiz','Notiz']];
+let db=null,assets=null,cars=null,logs=[],fuel=[],sel=null,q='',more=false,moreT=false,F=null,mt;
+const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,3200)};
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ym=s=>/^\d{4}-\d\d/.test(s||'')?+s.slice(0,4)*12+ +s.slice(5,7)-1:null,ymS=n=>Math.floor(n/12)+'-'+pad(n%12+1),ymT=n=>MON[n%12]+' '+Math.floor(n/12);
+const dT=s=>s?`${+s.slice(8,10)}. ${MON[+s.slice(5,7)-1]} ${s.slice(0,4)}`:'',nf=n=>Number(n).toLocaleString('de-AT'),eur=n=>'€ '+Number(n).toLocaleString('de-AT',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const num=v=>{v=String(v??'').trim().replace(/[€\s]/g,'');if(!v)return null;if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');const n=+v;return isFinite(n)?n:null};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),car=()=>cars?.find(c=>c.id===sel),mine=()=>logs.filter(l=>l.auto===sel).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.km||0)-(a.km||0));
+
+/* Tanken und Öl. Verbrauch von Volltank zu Volltank, Teilfüllungen dazwischen zählen mit. */
+const lit=v=>{const n=+String(v??'').trim().replace(/\s/g,'').replace(',','.');return n>0?n:null},f1=(n,d=1)=>Number(n).toLocaleString('de-AT',{minimumFractionDigits:d,maximumFractionDigits:d});
+function tankS(){const X=fuel.filter(t=>t.auto===sel),T=X.filter(t=>t.art==='tank').sort((a,b)=>a.km-b.km||a.date.localeCompare(b.date)),O=X.filter(t=>t.art==='oel').sort((a,b)=>a.km-b.km),V={};
+  let from=null,sum=0,cost=0,ok=true,tl=0,tk=0,tc=0,tck=0,last=null;
+  for(const t of T){if(t.luecke){from=null}
+    if(from!=null){sum+=t.liter;if(t.kosten)cost+=t.kosten;else ok=false}
+    if(t.voll){if(from!=null&&t.km>from){const d=t.km-from;last=V[t.id]=sum/d*100;tl+=sum;tk+=d;if(ok){tc+=cost;tck+=d}}from=t.km;sum=0;cost=0;ok=true}}
+  const P=T.filter(t=>t.kosten),pl=P.reduce((a,t)=>a+t.liter,0),od=O.length>1?O[O.length-1].km-O[0].km:0;
+  return{all:X.sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km),V,last,avg:tk?tl/tk*100:null,per:tck?tc/tck*100:null,price:pl?P.reduce((a,t)=>a+t.kosten,0)/pl:null,oil:od>0?O.slice(1).reduce((a,t)=>a+t.liter,0)/od*1000:null,oSum:O.reduce((a,t)=>a+t.liter,0),n:T.length}}
+function vTank(){const z=tankS(),K=[['Ø Verbrauch',z.avg&&f1(z.avg)+' l/100 km'],['Zuletzt',z.last&&f1(z.last)+' l/100 km'],['Sprit pro 100 km',z.per&&eur(+z.per.toFixed(2))],['Ø Preis pro Liter',z.price&&'€ '+f1(z.price,3)],['Öl nachgefüllt',z.oSum&&f1(z.oSum,2)+' l'],['Öl pro 1.000 km',z.oil&&f1(z.oil,2)+' l']].filter(k=>k[1]),V=moreT?z.all:z.all.slice(0,5);
+  return`<section><div class="row sp"><h2>Tanken und Öl</h2><div class="row"><button class="pri" data-a="tank" data-v="tank">+ Tanken</button><button data-a="tank" data-v="oel">+ Öl</button></div></div>
+  ${K.length?`<dl class="info tk">${K.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`:''}${z.n&&!z.avg?'<p class="mut" style="margin-top:10px">Der Verbrauch erscheint, sobald zweimal vollgetankt eingetragen ist.</p>':''}
+  <div class="log">${V.length?V.map(t=>`<button data-a="tedit" data-v="${esc(t.id)}"><b>${t.art==='oel'?'Öl nachgefüllt':'Getankt'}: ${f1(t.liter,2)} l</b><span class="c">${t.kosten?eur(t.kosten):''}</span><small>${[dT(t.date),nf(t.km)+' km',t.art==='tank'?z.V[t.id]?f1(z.V[t.id])+' l/100 km':t.voll?'':'nicht voll':'',t.wo].filter(Boolean).map(esc).join(', ')}</small></button>`).join('')+(V.length<z.all.length?'<button data-a="moreT" style="display:block;text-align:center;font-weight:700">Alle anzeigen</button>':''):'<p style="padding:16px 0">Noch nichts eingetragen. Am besten beim nächsten Volltanken anfangen.</p>'}</div></section>`}
+
+/* Pickerl, Pkw Klasse M1. Bis Okt. 2027 gelocht: 1 Monat vor bis 4 Monate nach, längstens Ende Nov. 2027. Danach: 4 Monate vorher, keine Nachfrist. */
+const N27=2027*12,NEU='2027-05-19';
+const win=L=>L>=N27+10?[L-4,L]:[L-1,L>=N27?Math.min(L+4,N27+10):L+4];
+function next(L,ez,on){const a=ez==null?null:Math.round((L-ez)/12);return L+12*(a==null?1:on>=NEU?(a<4?4-a:a<10?2:1):a<=3?2:1)}
+function pick(c){const L=ym(c.pick),n=ym(today());if(L==null)return{s:0,st:'Offen',t:'Antippen und die Lochung vom Pickerl eintragen'};
+  const[a,b]=win(L),g=b>L;
+  if(n>b)return{s:2,st:'Abgelaufen',t:`Gelocht ${ymT(L)}. Die Frist ist seit Ende ${ymT(b)} vorbei.`};
+  if(n>L)return{s:2,st:'Nachfrist',t:`Gelocht ${ymT(L)}. In Österreich nur noch bis Ende ${ymT(b)}, im Ausland oft nicht anerkannt.`};
+  if(n>=a)return{s:1,st:'Jetzt machen',t:`Gelocht ${ymT(L)}.${g?` Nachfrist bis Ende ${ymT(b)}.`:' Danach gibt es keine Nachfrist.'}`};
+  return{s:0,st:`in ${L-n} ${L-n===1?'Monat':'Monaten'}`,t:`Gelocht ${ymT(L)}. Möglich ab ${ymT(a)}${g?`, Nachfrist bis Ende ${ymT(b)}`:', keine Nachfrist'}.`}}
+function when(d,km,c){const o=[];let s=0,st='Offen';
+  if(d){const n=Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5);s=n<0?2:n<=45?1:0;st=n<0?'Überfällig':n===0?'Heute':n<=60?`in ${n} ${n===1?'Tag':'Tagen'}`:`in ${Math.round(n/30.4)} Monaten`;o.push(dT(d))}
+  if(km){o.push('bei '+nf(km)+' km');if(c.km){const r=km-c.km,z=r<0?2:r<=1500?1:0;if(z>s||!d||(z===s&&z)){s=Math.max(s,z);st=r<0?`${nf(-r)} km drüber`:`noch ${nf(r)} km`}}}
+  return{s,st,t:o.join(' oder ')}}
+function tyre(c){if(!c.reifen)return{s:0,st:'Offen',t:'Antippen und eintragen, was gerade montiert ist'};
+  const d=new Date(),m=d.getMonth()+1,x=m*100+d.getDate(),W=x>=1101||x<=415;
+  if(c.reifen==='g')return{s:0,st:'Ganzjahr',t:'Ganzjahresreifen montiert, kein Wechsel nötig'};
+  if(c.reifen==='w')return x>415&&x<1001?{s:1,st:'Wechseln',t:'Winterreifen montiert, die Sommerreifen können drauf'}:{s:0,st:'Passt',t:'Winterreifen montiert, Wechsel ab Mitte April'};
+  return W?{s:2,st:'Wechseln',t:'Sommerreifen montiert. Von 1. November bis 15. April gilt bei winterlicher Fahrbahn die Winterreifenpflicht.'}:x>=1001?{s:1,st:'Bald',t:'Sommerreifen montiert, bis 1. November wechseln'}:{s:0,st:'Passt',t:'Sommerreifen montiert, Wechsel im Oktober'}}
+/* Pickerl vereinfacht nach echtem Vorbild: Kennzeichen gestanzt, außen Monate, innen sieben Jahre, Loch auf der Zahl */
+const DOT={'A':'0E11111F111111','B':'1E11111E11111E','C':'0E11101010110E','D':'1E11111111111E','E':'1F10101E10101F','F':'1F10101E101010','G':'0E11101711110E','H':'1111111F111111','I':'0E04040404040E','J':'0702020202120C','K':'11121418141211','L':'1010101010101F','M':'111B1515111111','N':'11111915131111','O':'0E11111111110E','P':'1E11111E101010','Q':'0E11111115120D','R':'1E11111E141211','S':'0F10100E01011E','T':'1F040404040404','U':'1111111111110E','V':'11111111110A04','W':'1111111515150A','X':'11110A040A1111','Y':'11110A04040404','Z':'1F01020408101F','0':'0E11111111110E','1':'040C040404040E','2':'0E11010204081F','3':'1F02040201110E','4':'02060A121F0202','5':'1F101E0101110E','6':'0608101E11110E','7':'1F010204080808','8':'0E11110E11110E','9':'0E11110F01020C','-':'0000001F000000'};
+function dots(t){const Z=[...t.toUpperCase().replace(/\s+/g,'-').replace(/[^A-Z0-9-]/g,'')],w=Z.length*6-1,k=Math.min(3.7,172/w),x0=100-(w-1)*k/2;let g='';
+  Z.forEach((z,i)=>{for(let r=0;r<7;r++){const v=parseInt(DOT[z].substr(r*2,2),16);for(let q=0;q<5;q++)if(v>>(4-q)&1)g+=`<circle cx="${(x0+(i*6+q)*k).toFixed(1)}" cy="${(16+r*3.7).toFixed(1)}" r="${(k*.38).toFixed(2)}"/>`}});return g}
+function plak(c){const L=ym(c.pick),cy=181,Y=new Date().getFullYear(),y0=L==null?Y:Math.min(Y,Math.floor(L/12)),at=(r,d)=>{const a=d*Math.PI/180;return[(100+r*Math.sin(a)).toFixed(1),(cy-r*Math.cos(a)).toFixed(1)]};
+  let ln='',tx='',ho='';const num=(r,d,t,fs,h)=>{const[x,y]=at(r,d);tx+=`<text x="${x}" y="${+y+fs*.36}" font-size="${fs}">${t}</text>`;if(h)ho+=`<circle cx="${x}" cy="${y}" r="9" fill="#c8102e" stroke="#fff" stroke-width="2.5"/>`};
+  const ray=(a,b,d)=>{const p=at(a,d),q=at(b,d);ln+=`M${p}L${q}`};
+  for(let i=0;i<12;i++){ray(68,97,i*30+15);num(82.5,(i+1)*30,i+1,20,L!=null&&L%12===i)}
+  for(let i=0;i<7;i++){ray(36,68,(i+.5)*360/7);num(52,i*360/7,String(y0+i).slice(2),19,L!=null&&Math.floor(L/12)===y0+i)}
+  return`<svg viewBox="-1 -1 202 282" fill="#1b1e20" font-family="'Barlow Condensed','Arial Narrow',sans-serif" font-weight="600"><path d="M0 16Q0 0 16 0H184Q200 0 200 16V180A100 100 0 0 1 0 180Z" fill="#fff"/>${dots(c.kz||'')}<text x="100" y="${c.kz?68:44}" text-anchor="middle" font-size="${L==null?20:22}" font-weight="700">${L==null?'Lochung eintragen':MON[L%12]+' '+Math.floor(L/12)}</text><g fill="none" stroke="#1b1e20" stroke-width="2.2"><path d="${ln}"/><path d="M3 ${cy}A97 97 0 0 1 197 ${cy}"/><circle cx="100" cy="${cy}" r="68"/><circle cx="100" cy="${cy}" r="36"/></g><circle cx="100" cy="${cy}" r="33" fill="#dfe4e7"/><g text-anchor="middle">${tx}</g>${ho}</svg>`}
+function render(){
+  if(!cars)return;if(!car())sel=cars[0]?.id||null;const c=car();
+  $('tabs').innerHTML=cars.map(x=>`<button data-a="sel" data-v="${esc(x.id)}" class="${x.id===sel?'on':''}" aria-pressed="${x.id===sel}">${esc(x.name)}</button>`).join('')+'<button data-a="car" data-v="">+ Auto</button>';
+  if(!c){$('hero').innerHTML='<h2>Noch kein Auto angelegt</h2><p style="margin-top:6px">Mit „+ Auto“ legst du das erste an.</p>';$('main').innerHTML=vSich();return}
+  $('hero').innerHTML=`<div class="hero"><div><button class="plate" data-a="car" data-v="${esc(c.id)}" aria-label="Auto bearbeiten"><i>A</i><b>${esc(c.kz||'eintragen')}</b></button><p>${esc(c.modell||'')}</p><button class="km" data-a="km"><span class="num">${c.km?nf(c.km):'?'}</span> km <u>${c.km?'ändern':'eintragen'}</u></button></div><button id="pk" data-a="add" data-v="Pickerl0" aria-label="Pickerl-Lochung eintragen">${plak(c)}</button></div>`;
+  const D=[{n:'Pickerl',a:'add',v:c.pick?'Pickerl':'Pickerl0',...pick(c)},{n:'Service',a:'add',v:c.sd||c.sk?'Service':'Service0',...(c.sd||c.sk?when(c.sd,c.sk,c):{s:0,st:'Offen',t:'Antippen und den nächsten Service eintragen'})},{n:'Reifen',a:'add',v:c.reifen?'Reifen':'Reifen0',...tyre(c)},...(c.termine||[]).map(t=>({n:t.t,a:'term',v:t.id,...when(t.date,t.km,c)}))];
+  D.sort((a,b)=>b.s-a.s);
+  const L=mine(),Y={},Sp={};L.forEach(l=>{if(l.kosten)Y[l.date.slice(0,4)]=(Y[l.date.slice(0,4)]||0)+l.kosten});fuel.forEach(t=>{if(t.auto===sel&&t.kosten){const y=t.date.slice(0,4);Y[y]=(Y[y]||0)+t.kosten;if(t.art==='tank')Sp[y]=(Sp[y]||0)+t.kosten}});const ys=Object.keys(Y).sort().reverse(),mx=Math.max(1,...Object.values(Y));
+  $('main').innerHTML=`<section><div class="row sp"><h2>Was steht an?</h2><button data-a="term" data-v="">+ Termin</button></div><div class="due">${D.map(d=>`<button data-a="${d.a}" data-v="${esc(d.v)}" class="s${d.s}"><b>${esc(d.n)}</b><span class="st">${d.st}</span><span>${esc(d.t)}</span></button>`).join('')}</div></section>
+  ${vTank()}
+  <section><div class="row sp"><h2>Einträge</h2><button class="pri" data-a="add" data-v="">+ Eintrag</button></div>${L.length>5?`<input id="q" type="search" placeholder="Suchen, z. B. Bremsen" aria-label="Einträge durchsuchen" value="${esc(q)}" style="margin-top:12px">`:''}<div class="log" id="log"></div></section>
+  ${ys.length?`<section><h2>Kosten</h2><div class="cost">${ys.map(y=>`<div><b class="num" style="font-size:20px">${y}</b><i style="width:${Y[y]/mx*100}%;background:linear-gradient(90deg,var(--yel) ${(Sp[y]||0)/Y[y]*100}%,var(--red) 0)"></i><b>${eur(+Y[y].toFixed(2))}</b>${Sp[y]?`<small>davon Tanken ${eur(+Sp[y].toFixed(2))}</small>`:''}</div>`).join('')}</div>${ys.length>1?`<p style="margin-top:10px">Zusammen <b>${eur(+Object.values(Y).reduce((a,b)=>a+b,0).toFixed(2))}</b></p>`:''}</section>`:''}
+  <section><div class="row sp"><h2>Fahrzeugdaten</h2><button data-a="car" data-v="${esc(c.id)}">Bearbeiten</button></div><dl class="info">${INFO.map(([k,t])=>`<div><dt>${t}</dt><dd>${c[k]?esc(k==='ez'?ymT(ym(c.ez)):c[k]):'<span style="color:var(--mut);font-weight:500">noch offen</span>'}</dd></div>`).join('')}</dl></section>
+  <section><p class="mut">Pickerl-Fristen für Pkw nach § 57a KFG, mit den neuen Intervallen ab 19. Mai 2027 (Stand Dezember 2026). Maßgeblich ist die Lochung am Pickerl.</p></section>`;
+  $('main').insertAdjacentHTML('beforeend',vSich());list()}
+function vSich(){const t=Lokal.letzte();return`<section><h2>Sicherung</h2><p style="margin:8px 0 12px;max-width:62ch">Alle Daten liegen nur auf diesem Gerät. Mach ab und zu eine Sicherung, damit bei einem neuen Handy nichts verloren geht. ${t?'Letzte Sicherung: '+new Date(t).toLocaleDateString('de-AT')+'.':'Es gibt noch keine Sicherung.'}</p><div class="row"><button data-a="sich">Sicherung erstellen</button><button data-a="ein">Sicherung einspielen</button></div><input id="sf" type="file" hidden></section>`}
+function list(){const el=$('log');if(!el)return;const s=q.trim().toLowerCase(),L=mine().filter(l=>!s||[l.art,l.text,l.wo,dT(l.date)].join(' ').toLowerCase().includes(s)),V=more||s?L:L.slice(0,12);
+  el.innerHTML=V.length?V.map(l=>`<button data-a="edit" data-v="${esc(l.id)}"><b>${esc(l.text||l.art)}</b><span class="c">${l.kosten?eur(l.kosten):''}</span><small>${[l.text?l.art:'',dT(l.date),l.km?nf(l.km)+' km':'',l.wo,l.foto?.length?(l.foto.length===1?'1 Foto':l.foto.length+' Fotos'):''].filter(Boolean).map(esc).join(', ')}</small></button>`).join('')+(V.length<L.length?'<button data-a="more" style="display:block;text-align:center;font-weight:700">Alle anzeigen</button>':''):`<p style="padding:16px 0">${s?'Nichts gefunden.':'Noch keine Einträge. Trag am besten den letzten Service und die letzte Reparatur nach.'}</p>`}
+
+/* Formulare */
+const open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0},X='<button type="button" data-a="close">Abbrechen</button>';
+const mSel=(id,v,l)=>{const n=ym(v),y=new Date().getFullYear(),ys=[];for(let i=id==='ez'?y:y+5;i>=(id==='ez'?y-40:y-2);i--)ys.push(i);const yy=n==null?null:Math.floor(n/12);if(yy&&!ys.includes(yy))ys.push(yy);
+  return`<label>${l}<span class="g2"><select id="${id}M" aria-label="${l}, Monat"><option value="">Monat</option>${MON.map((m,i)=>`<option value="${i}"${n!=null&&n%12===i?' selected':''}>${m}</option>`).join('')}</select><select id="${id}Y" aria-label="${l}, Jahr"><option value="">Jahr</option>${ys.map(k=>`<option${k===yy?' selected':''}>${k}</option>`).join('')}</select></span></label>`};
+const mVal=id=>$(id+'M')&&$(id+'M').value!==''&&$(id+'Y').value?ymS(+$(id+'Y').value*12+ +$(id+'M').value):'';
+const grab=()=>{const o={};dlg.querySelectorAll('input[id]:not([type=file]),select[id],textarea[id]').forEach(e=>o[e.id]=e.type==='checkbox'?e.checked:e.value);return o};
+function form(k,d,keepV){F={k,...d};const c=car();
+  if(k==='log'){const l=F.l,only=F.only;
+    const ex=l.art==='Pickerl'?`<div class="box">${mSel('pick',only?c.pick:F.id?c.pick:(c.pick?ymS(next(ym(c.pick),ym(c.ez),l.date)):''),only?'Welcher Monat ist am Pickerl gelocht?':'Neue Lochung am Pickerl')}${only?'':'<p class="mut">Vorschlag, bitte mit dem neuen Pickerl vergleichen.'+(c.ez?'':' Genauer wird er, wenn bei den Fahrzeugdaten die Erstzulassung steht.')+'</p>'}</div>`
+      :l.art==='Service'?`<div class="box"><b>${only?'Wann ist der nächste Service?':'Nächster Service'}</b><div class="g2"><label>Datum<input id="sd" type="date" value="${esc(only||F.id?c.sd:'')}"></label><label>oder bei km<input id="sk" inputmode="numeric" value="${only||F.id?esc(c.sk||''):''}"></label></div><p class="mut">Steht im Serviceplan oder im Bordcomputer.</p></div>`
+      :l.art==='Reifen'?`<div class="box"><label>Jetzt montiert<select id="reifen"><option value="">Bitte wählen</option>${[['s','Sommerreifen'],['w','Winterreifen'],['g','Ganzjahresreifen']].map(([v,t])=>`<option value="${v}"${v===(only||F.id?c.reifen:c.reifen==='s'?'w':c.reifen==='w'?'s':c.reifen)?' selected':''}>${t}</option>`).join('')}</select></label></div>`:'';
+    if(only)open(`<form id="f"><h2>${l.art}</h2>${ex}<div class="row"><button class="pri">Speichern</button>${X}</div></form>`);
+    else open(`<form id="f"><h2>${F.id?'Eintrag ändern':'Neuer Eintrag'}</h2><div class="chips">${ART.map(a=>`<button type="button" data-a="art" data-v="${a}" class="${a===l.art?'on':''}" aria-pressed="${a===l.art}">${a}</button>`).join('')}</div>
+      <label>Was wurde gemacht?<input id="text" maxlength="200" value="${esc(l.text)}" placeholder="z. B. Bremsbeläge vorne"></label><div class="g2"><label>Datum<input id="date" type="date" required value="${esc(l.date)}"></label><label>Kilometerstand<input id="km" inputmode="numeric" value="${esc(l.km||'')}"></label></div>
+      <div class="g2"><label>Kosten in Euro<input id="kosten" inputmode="decimal" value="${l.kosten?String(l.kosten).replace('.',','):''}"></label><label>Werkstatt<input id="wo" maxlength="80" value="${esc(l.wo)}"></label></div>${ex}
+      ${assets?`<div><div class="ph" id="ph"></div><label style="margin-top:8px">Rechnung fotografieren oder wählen<input id="file" type="file" accept="image/*" multiple></label></div>`:''}
+      <div class="row sp"><div class="row"><button class="pri">Speichern</button>${X}</div>${F.id?'<button type="button" data-a="dell">Löschen</button>':''}</div></form>`);
+    photos()}
+  if(k==='tank'){const t=F.t,o=t.art==='oel';open(`<form id="f"><h2>${F.id?(o?'Öl ändern':'Tanken ändern'):o?'Öl nachgefüllt':'Getankt'}</h2><div class="g2"><label>Datum<input id="date" type="date" required value="${esc(t.date)}"></label><label>Kilometerstand<input id="km" inputmode="numeric" required value="${esc(t.km||'')}"${c.km?` placeholder="zuletzt ${nf(c.km)}"`:''}></label></div><div class="g2"><label>Liter<input id="liter" inputmode="decimal" required value="${t.liter?String(t.liter).replace('.',','):''}"></label><label>${o?'Kosten in Euro':'Gesamtpreis in Euro'}<input id="kosten" inputmode="decimal" value="${t.kosten?String(t.kosten).replace('.',','):''}"></label></div>
+    ${o?'':`<p class="mut" id="pl"></p><label class="ck"><input id="voll" type="checkbox"${t.voll?' checked':''}>Vollgetankt</label><label class="ck"><input id="luecke" type="checkbox"${t.luecke?' checked':''}>Davor habe ich einmal vergessen einzutragen</label>`}<label>${o?'Ölsorte':'Tankstelle'}<input id="wo" maxlength="80" value="${esc(t.wo)}"></label><p id="err" role="alert" style="color:var(--rt);font-weight:700"></p>
+    <div class="row sp"><div class="row"><button class="pri">Speichern</button>${X}</div>${F.id?'<button type="button" data-a="tdelt">Löschen</button>':''}</div></form>`);pl()}
+  if(k==='car'){const x=F.id?cars.find(z=>z.id===F.id)||{}:{};open(`<form id="f"><h2>${F.id?'Auto bearbeiten':'Neues Auto'}</h2><div class="g2"><label>Name<input id="name" required maxlength="24" value="${esc(x.name)}" placeholder="z. B. Passat"></label><label>Kennzeichen<input id="kz" maxlength="12" autocapitalize="characters" value="${esc(x.kz)}"></label></div><label>Modell<input id="modell" maxlength="80" value="${esc(x.modell)}"></label>${mSel('ez',x.ez,'Erstzulassung laut Zulassungsschein')}${INFO.slice(1).map(([k,t])=>k==='notiz'?`<label>${t}<textarea id="${k}" rows="3" maxlength="600">${esc(x[k])}</textarea></label>`:`<label>${t}<input id="${k}" maxlength="120" value="${esc(x[k])}"></label>`).join('')}<div class="row sp"><div class="row"><button class="pri">Speichern</button>${X}</div>${F.id?'<button type="button" data-a="delc">Auto löschen</button>':''}</div></form>`)}
+  if(k==='km')open(`<form id="f"><h2>Kilometerstand</h2><label>Aktueller Stand<input id="km" inputmode="numeric" required value="${esc(c.km||'')}"></label><div class="row"><button class="pri">Speichern</button>${X}</div></form>`);
+  if(k==='term'){const t=(c.termine||[]).find(z=>z.id===F.id)||{};open(`<form id="f"><h2>${F.id?'Termin':'Neuer Termin'}</h2><label>Was?<input id="t" required maxlength="60" value="${esc(t.t)}" placeholder="z. B. Vignette, Zahnriemen, Klimaservice"></label><div class="g2"><label>Datum<input id="date" type="date" value="${esc(t.date)}"></label><label>oder bei km<input id="km" inputmode="numeric" value="${esc(t.km||'')}"></label></div><p id="err" role="alert" style="color:var(--rt);font-weight:700"></p><div class="row"><button class="pri">Speichern</button>${F.id?'<button type="button" data-a="tdone">Erledigt</button><button type="button" data-a="tdel">Löschen</button>':''}${X}</div></form>`)}
+  if(keepV)for(const i in keepV)if($(i)){if($(i).type==='checkbox')$(i).checked=keepV[i];else $(i).value=keepV[i]}pl()}
+function pl(){const e=$('pl');if(!e)return;const l=lit($('liter').value),k=num($('kosten').value);e.textContent=l&&k?`Das sind € ${f1(k/l,3)} pro Liter.`:'Der Literpreis wird automatisch ausgerechnet.'}
+function photos(){const el=$('ph');if(!el)return;el.innerHTML=(F.l.foto||[]).filter(i=>/^[\w-]+$/.test(i)).map(i=>`<div><a href="#" data-bild="${i}"><img data-id="${i}" alt="Rechnung ansehen"></a><button type="button" data-a="delf" data-v="${i}">Entfernen</button></div>`).join('');Lokal.bilder(el)}
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,1800/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
+const alt=d=>!F.id&&!F.only&&d&&new Date(today())-new Date(d)>60*864e5;
+const clean=o=>{const{id,...r}=o;return JSON.parse(JSON.stringify(r))};
+const setCar=(id,o)=>db.doc('autos/'+id).update(clean(o));
+let busy=false;
+async function run(fn,ok){if(busy)return;busy=true;const b=dlg.querySelector('.pri');if(b)b.disabled=true;try{await fn();dlg.close();if(ok)say(ok)}catch(e){say(e?.code==='quota_exceeded'?'Der Speicher ist voll':'Speichern hat nicht geklappt. Bitte noch einmal versuchen.')}finally{busy=false;if(b)b.disabled=false}}
+dlg.addEventListener('submit',e=>{e.preventDefault();const v=grab(),c=car();
+  if(F.k==='km')return run(()=>setCar(sel,{km:num(v.km)}),'Kilometerstand gespeichert');
+  if(F.k==='car')return run(async()=>{const o={name:v.name.trim(),kz:v.kz.trim().toUpperCase(),modell:v.modell.trim(),ez:mVal('ez')};INFO.slice(1).forEach(([k])=>o[k]=v[k].trim());if(F.id)await setCar(F.id,o);else{const id=uid();await db.doc('autos/'+id).set({...o,at:Date.now()});sel=id;render()}},'Gespeichert');
+  if(F.k==='term'){const km=num(v.km);if(!v.date&&!km){$('err').textContent='Bitte ein Datum oder einen Kilometerstand eintragen.';return}
+    const t={id:F.id||uid(),t:v.t.trim(),date:v.date||'',km},T=c.termine||[];return run(()=>setCar(sel,{termine:F.id?T.map(z=>z.id===F.id?t:z):[...T,t]}),'Termin gespeichert')}
+  if(F.k==='tank'){const km=num(v.km),l=lit(v.liter),o=F.t.art==='oel',er=!km||km<0?'Bitte den Kilometerstand als Zahl eintragen.':!l||l>(o?20:200)?'Bitte die Liter prüfen.':'';if(er){$('err').textContent=er;return}
+    const d={auto:F.t.auto,art:F.t.art,date:v.date,km,liter:l,kosten:num(v.kosten),wo:v.wo.trim()};if(!o){d.voll=v.voll;d.luecke=v.luecke}
+    return run(async()=>{await db.doc('tank/'+(F.id||(F.neu=F.neu||uid()))).set(d);if(km>(c.km||0))await setCar(d.auto,{km})},'Gespeichert')}
+  if(F.k==='log'){const o={},a=alt(v.date)?'':F.l.art;if(a==='Pickerl'&&mVal('pick'))o.pick=mVal('pick');if(a==='Service'){const k=num(v.sk);if(v.sd||k||F.only||!F.id){o.sd=v.sd||'';o.sk=k}}if(a==='Reifen'&&v.reifen)o.reifen=v.reifen;
+    if(F.only)return run(()=>setCar(sel,o),'Gespeichert');
+    const l={auto:F.l.auto,art:F.l.art,text:v.text.trim(),date:v.date,km:num(v.km),kosten:num(v.kosten),wo:v.wo.trim(),foto:F.l.foto||[]};
+    if(l.km&&l.km>(c.km||0))o.km=l.km;if(F.term)o.termine=(c.termine||[]).filter(z=>z.id!==F.term);
+    return run(async()=>{const id=F.id||(F.neu=F.neu||uid());await db.doc('eintraege/'+id).set(l);if(Object.keys(o).length)await setCar(l.auto,o);for(const i of F.weg||[])assets?.delete(i).catch(()=>{})},'Eintrag gespeichert')}});
+dlg.addEventListener('change',async e=>{if(e.target.id==='date'&&F.k==='log'){const b=dlg.querySelector('.box');if(b)b.hidden=alt(e.target.value);return}if(e.target.id!=='file')return;const fs=[...e.target.files],me=F;e.target.value='';const b=dlg.querySelector('.pri');b.disabled=true;say('Foto wird hochgeladen …');
+  for(const f of fs)try{const r=await assets.upload(await shrink(f));me.l.foto=[...(me.l.foto||[]),r.id];say('Foto hinzugefügt')}catch(x){say('Dieses Foto konnte nicht hochgeladen werden')}
+  b.disabled=false;if(F===me)photos()});
+const sure=(b,t)=>{if(b.dataset.ok)return true;b.dataset.ok=1;b.textContent=t||'Wirklich löschen?';b.classList.add('pri');return false};
+const A={
+  async sich(){try{await Lokal.sichern();render();say('Sicherung erstellt')}catch(e){if(e.message!=='abgebrochen')say('Sicherung hat nicht geklappt')}},ein(){$('sf').click()},
+  sel(v){sel=v;q='';more=moreT=false;try{localStorage.setItem('autoheft',v)}catch(e){}render()},
+  car(v){form('car',{id:v})},km(){form('km',{})},more(){more=true;list()},close(){dlg.close()},
+  add(v){const only=v.endsWith('0'),c=car();form('log',{only,l:{auto:sel,art:v.replace('0','')||'Service',text:'',date:today(),km:c.km||'',kosten:null,wo:v==='Service'||!v?c.werk||'':'',foto:[]}})},
+  edit(v){const l=logs.find(z=>z.id===v);if(l)form('log',{id:v,l:{...clean(l),foto:[...(l.foto||[])]}})},
+  art(v){const k=grab();delete k.pickM;delete k.pickY;const{k:_,...d}=F;d.l={...d.l,art:v};form('log',d,k)},
+  delf(v){F.l.foto=F.l.foto.filter(i=>i!==v);(F.weg=F.weg||[]).push(v);photos()},
+  dell(v,b){if(sure(b)){const{id,l}=F;run(async()=>{await db.doc('eintraege/'+id).delete();for(const i of l.foto||[])assets?.delete(i).catch(()=>{})},'Eintrag gelöscht')}},
+  delc(v,b){if(sure(b,'Auto mit allen Einträgen löschen?')){const id=F.id;run(async()=>{for(const l of logs.filter(z=>z.auto===id)){await db.doc('eintraege/'+l.id).delete();for(const i of l.foto||[])assets?.delete(i).catch(()=>{})}for(const t of fuel.filter(z=>z.auto===id))await db.doc('tank/'+t.id).delete();await db.doc('autos/'+id).delete()},'Auto gelöscht')}},
+  tank(v){form('tank',{t:{auto:sel,art:v,date:today(),km:'',liter:null,kosten:null,wo:v==='oel'?car().oel||'':'',voll:true,luecke:false}})},
+  tedit(v){const t=fuel.find(z=>z.id===v);if(t)form('tank',{id:v,t:clean(t)})},moreT(){moreT=true;render()},
+  tdelt(v,b){if(sure(b)){const id=F.id;run(()=>db.doc('tank/'+id).delete(),'Gelöscht')}},
+  term(v){form('term',{id:v})},
+  tdel(v,b){if(sure(b)){const id=F.id;run(()=>setCar(sel,{termine:(car().termine||[]).filter(z=>z.id!==id)}),'Termin gelöscht')}},
+  tdone(){const t=(car().termine||[]).find(z=>z.id===F.id);form('log',{term:t.id,l:{auto:sel,art:'Sonstiges',text:t.t,date:today(),km:car().km||'',kosten:null,wo:'',foto:[]}})}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]&&(db||b.dataset.a==='close'))A[b.dataset.a](b.dataset.v,b)});
+$('main').addEventListener('change',async e=>{if(e.target.id!=='sf'||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';try{if(await Lokal.einspielen(f))say('Sicherung eingespielt')}catch(x){say(x.message)}});
+$('main').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;list()}});
+dlg.addEventListener('close',()=>{F=null});dlg.addEventListener('input',e=>{if(e.target.id==='liter'||e.target.id==='kosten')pl()});
+const fail=t=>{const w=$('wait');if(w)w.textContent=t};
+async function boot(h){try{sel=h?.sel||localStorage.getItem('autoheft')}catch(e){}
+  const tm=setTimeout(()=>fail('Der Speicher am Gerät antwortet nicht. Ist der private Modus im Browser an?'),10000);
+  const U=window.claude?.use;if(!U){clearTimeout(tm);return fail('Der Speicher ist hier nicht erreichbar.')}
+  U('assets').then(x=>assets=x).catch(()=>{});
+  db=await U('db').catch(()=>null);if(!db){clearTimeout(tm);return fail('Der Speicher ist hier nicht erreichbar.')}
+  let re=h?.F;const err=()=>{clearTimeout(tm);say('Speicher nicht erreichbar. Bitte die App neu öffnen.')};
+  const typing=()=>document.activeElement?.id==='q';
+  db.collection('eintraege').onSnapshot(s=>{logs=s.docs.map(d=>({...d.data(),id:d.id}));typing()?list():render()},err);
+  db.collection('tank').onSnapshot(s=>{fuel=s.docs.map(d=>({...d.data(),id:d.id}));if(!typing())render()},err);
+  db.collection('autos').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length&&!cars)return;clearTimeout(tm);cars=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0));render();if(re&&car()){const{k,...d}=re;form(k,d,h.v);re=null}},err)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({sel,F:dlg.open?F:null,v:dlg.open?grab():null}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
